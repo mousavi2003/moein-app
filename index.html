@@ -320,6 +320,7 @@
      * =========================================================
      */
     const STORAGE_KEY = 'moein_state_v1';
+    const CITY_NET_KEY = 'moein_city_network_v1';
 
     const CATEGORIES = [
       { id: 'livelihood', label: 'معیشت و ارزاق', short: 'معیشت', color: 'emerald', icon: '🧺' },
@@ -467,6 +468,36 @@
     function saveState(next = state) {
       state = next;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadCityNetwork() {
+      try {
+        const raw = localStorage.getItem(CITY_NET_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function syncFamilyToCityNetwork(fam) {
+      if (state.settings.mode !== 'network' || !fam || !fam.lookupHash) return;
+      const list = loadCityNetwork();
+      const groupName = (state.currentUser && state.currentUser.group) || 'گروه جهادی';
+      const idx = list.findIndex(item => item.lookupHash === fam.lookupHash);
+      const entry = {
+        lookupHash: fam.lookupHash,
+        groupName,
+        lastVisitAt: fam.lastVisitAt,
+        openNeeds: fam.openNeeds || [],
+        serviceCount: (fam.services || []).length
+      };
+      if (idx >= 0) list[idx] = entry;
+      else list.push(entry);
+      try { localStorage.setItem(CITY_NET_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function syncAllToCityNetwork() {
+      if (state.settings.mode !== 'network') return;
+      state.families.forEach(syncFamilyToCityNetwork);
     }
 
     /**
@@ -999,7 +1030,7 @@
         <section class="space-y-3 animate-fade-up">
           <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
             <h2 class="text-sm font-extrabold">استعلام هش‌شده (ضدموازی‌کاری)</h2>
-            <p class="text-[11px] text-[var(--eitaa-hint)] leading-relaxed">کد ملی یا شماره تماس سرپرست را وارد کنید تا بدون افشای هویت، وضعیت دریافت کمک بررسی شود.</p>
+            <p class="text-[11px] text-[var(--eitaa-hint)] leading-relaxed">کد ملی یا شماره تماس سرپرست را وارد کنید تا بدون افشای هویت، وضعیت دریافت کمک در گروه شما ${state.settings.mode === 'network' ? 'و شبکه شهر' : ''} بررسی شود.</p>
             <div class="flex gap-2">
               <input id="lookup-input" type="text" placeholder="مثلاً: 0012345678" class="flex-1 px-3 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
               <button id="lookup-submit-btn" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">استعلام</button>
@@ -1008,8 +1039,16 @@
           ${res ? `
             <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2 text-xs">
               ${res.found ? `
-                <div class="font-bold text-amber-700 dark:text-amber-300">یافت شد: ${res.family.code}</div>
-                <div class="text-[11px] text-[var(--eitaa-hint)]">آخرین سرکشی: ${formatRelativeDate(res.family.lastVisitAt)}</div>
+                <div class="font-bold text-amber-700 dark:text-amber-300">
+                  ${res.source === 'network' ? 'یافت شد در شبکه شهری (حفاظت از حریم خصوصی)' : `یافت شد: ${res.family.code}`}
+                </div>
+                ${res.source === 'network' ? `
+                  <div class="text-[11px] text-[var(--eitaa-hint)]">ثبت‌شده توسط: <span class="font-bold text-[var(--eitaa-text)]">${res.networkRecord.groupName}</span></div>
+                  <div class="text-[11px] text-[var(--eitaa-hint)]">آخرین سرکشی: ${formatRelativeDate(res.networkRecord.lastVisitAt)} • ${toFaDigits(res.networkRecord.serviceCount || 0)} خدمت ثبت‌شده</div>
+                  ${(res.networkRecord.openNeeds || []).length > 0 ? `<div class="text-[11px] text-[var(--eitaa-hint)]">نیازهای باز: ${res.networkRecord.openNeeds.map(id => getCat(id).short).join('، ')}</div>` : ''}
+                ` : `
+                  <div class="text-[11px] text-[var(--eitaa-hint)]">آخرین سرکشی: ${formatRelativeDate(res.family.lastVisitAt)}</div>
+                `}
                 <div class="text-[10px] font-mono text-[var(--eitaa-hint)] break-all">Hash: ${res.hash}</div>
               ` : `
                 <div class="font-bold text-emerald-700 dark:text-emerald-300">سابقه‌ای برای این کد یافت نشد.</div>
@@ -1067,24 +1106,52 @@
       if (!main) return;
       if (ui.selectedFamilyId) {
         const fam = state.families.find(f => f.id === ui.selectedFamilyId);
+        const st = fam ? getStage(fam.stage) : STAGES[0];
         main.innerHTML = fam ? `
           <section class="space-y-3 animate-fade-up">
-            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2">
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-extrabold">${fam.code}</h2>
-                <span class="text-[11px] text-[var(--eitaa-hint)]">${toFaDigits(fam.members)} نفر</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${fam.track === 'ongoing' ? 'bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300' : st.badgeClass}">
+                  ${fam.track === 'ongoing' ? 'حمایت پایدار' : st.title}
+                </span>
               </div>
-              <p class="text-xs text-[var(--eitaa-hint)]">${fam.note || 'بدون یادداشت'}</p>
+              <div class="text-[11px] text-[var(--eitaa-hint)] flex items-center justify-between">
+                <span>تعداد اعضا: ${toFaDigits(fam.members)} نفر</span>
+                <span>آخرین سرکشی: ${formatRelativeDate(fam.lastVisitAt)}</span>
+              </div>
+              ${fam.track === 'empowerment' ? `
+                <div class="space-y-1.5 pt-2 border-t border-[var(--eitaa-border)]">
+                  <div class="text-[10px] font-bold text-[var(--eitaa-hint)]">تغییر مرحله روی نردبان توانمندسازی:</div>
+                  <div class="grid grid-cols-4 gap-1">
+                    ${STAGES.map(s => `
+                      <button data-set-stage="${s.id}" class="set-stage-btn py-1.5 rounded-lg text-[10px] font-bold border transition ${
+                        fam.stage === s.id
+                          ? `${s.barClass} text-white border-transparent`
+                          : 'border-[var(--eitaa-border)] text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5'
+                      }">${toFaDigits(s.id)}. ${s.title.split(' ')[0]}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+              <div class="space-y-1.5 pt-2 border-t border-[var(--eitaa-border)]">
+                <label class="block text-[10px] font-bold text-[var(--eitaa-hint)]">یادداشت وضعیت خانواده</label>
+                <textarea id="fam-note-input" rows="2" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40">${fam.note || ''}</textarea>
+                <div class="flex gap-2">
+                  <button id="save-fam-note-btn" class="flex-1 py-2 rounded-xl border border-[var(--eitaa-border)] text-[11px] font-bold hover:bg-black/5 dark:hover:bg-white/5 transition">ذخیره یادداشت</button>
+                  <button id="add-service-btn" class="flex-1 py-2 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-[11px] font-bold transition">+ ثبت خدمت جدید</button>
+                </div>
+              </div>
             </div>
             <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2">
               <h3 class="text-xs font-bold">تاریخچه خدمات (${toFaDigits((fam.services || []).length)})</h3>
               ${(fam.services || []).length === 0 ? `<div class="text-[11px] text-[var(--eitaa-hint)]">هنوز خدمتی ثبت نشده است.</div>` : (fam.services || []).map(s => `
-                <div class="p-2.5 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] text-xs flex items-center justify-between">
-                  <div>
-                    <div class="font-bold">${getCat(s.cat).icon} ${getCat(s.cat).short}</div>
-                    <div class="text-[10px] text-[var(--eitaa-hint)]">${s.desc}</div>
+                <div class="p-2.5 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] text-xs flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold">${getCat(s.cat).icon} ${getCat(s.cat).short} <span class="text-[9px] font-normal px-1.5 py-0.5 rounded-md ${s.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'}">${s.status === 'pending' ? 'در انتظار تأیید' : 'تأییدشده'}</span></div>
+                    <div class="text-[10px] text-[var(--eitaa-hint)] truncate">${s.desc} • ${formatRelativeDate(s.date)}</div>
                   </div>
-                  <div class="text-left text-[10px] font-bold">${formatMoney(s.amount)} ت</div>
+                  <div class="text-left text-[10px] font-bold shrink-0">${formatMoney(s.amount)} ت</div>
                 </div>
               `).join('')}
             </div>
@@ -1295,7 +1362,7 @@
             const note = document.getElementById('new-fam-note').value.trim();
             const hash = await sha256Hex(lookupKey);
 
-            state.families.unshift({
+            const newFam = {
               id: 'f' + Date.now(),
               code,
               lookupKey,
@@ -1308,13 +1375,112 @@
               openNeeds,
               note,
               services: []
-            });
+            };
+            state.families.unshift(newFam);
             saveState();
+            syncFamilyToCityNetwork(newFam);
             closeModal();
             showToast(`پرونده «${code}» با موفقیت ثبت شد.`);
             render();
           };
         };
+      }
+
+      if (ui.selectedFamilyId) {
+        const fam = state.families.find(f => f.id === ui.selectedFamilyId);
+        if (fam) {
+          document.querySelectorAll('.set-stage-btn').forEach(btn => {
+            btn.onclick = () => {
+              const newStage = Number(btn.dataset.setStage);
+              if (fam.stage !== newStage) {
+                fam.stage = newStage;
+                fam.stageEnteredAt = new Date().toISOString();
+                saveState();
+                showToast(`مرحله به «${getStage(newStage).title}» تغییر کرد.`);
+                render();
+              }
+            };
+          });
+
+          const saveNoteBtn = document.getElementById('save-fam-note-btn');
+          if (saveNoteBtn) {
+            saveNoteBtn.onclick = () => {
+              fam.note = document.getElementById('fam-note-input').value.trim();
+              saveState();
+              showToast('یادداشت خانواده ذخیره شد.');
+            };
+          }
+
+          const addSrvBtn = document.getElementById('add-service-btn');
+          if (addSrvBtn) {
+            addSrvBtn.onclick = () => {
+              const needOtp = state.settings.deliveryOtp;
+              const generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+              openModal(`
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold">ثبت خدمت جدید — ${fam.code}</h3>
+                    <button id="close-srv-x" type="button" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
+                  </div>
+                  <div class="space-y-2 text-xs">
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">قالب خدمت</label>
+                      <select id="srv-cat" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                        ${CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">ارزش مالی (تومان)</label>
+                      <input id="srv-amount" type="number" placeholder="مثلاً: 1500000" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">توضیح خدمت</label>
+                      <input id="srv-desc" type="text" placeholder="مثلاً: بسته معیشتی آذرماه" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]" />
+                    </div>
+                    ${needOtp ? `
+                      <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                        <div class="text-[10px] text-amber-800 dark:text-amber-300 font-bold">کد تحویل ۴ رقمی ارسال‌شده در ایتا: <span class="font-mono">${generatedOtp}</span></div>
+                        <input id="srv-otp-input" type="text" placeholder="کد ۴ رقمی را وارد کنید" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 bg-white dark:bg-black/20 text-xs" />
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div class="flex gap-2 pt-1">
+                    <button id="save-srv-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">ثبت خدمت</button>
+                    <button id="cancel-srv-btn" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold">انصراف</button>
+                  </div>
+                </div>
+              `);
+              document.getElementById('close-srv-x').onclick = closeModal;
+              document.getElementById('cancel-srv-btn').onclick = closeModal;
+              document.getElementById('save-srv-btn').onclick = () => {
+                if (needOtp) {
+                  const entered = normalizeDigits(document.getElementById('srv-otp-input').value);
+                  if (entered !== generatedOtp) return showToast('کد تحویل ۴ رقمی اشتباه است.');
+                }
+                const cat = document.getElementById('srv-cat').value;
+                const amount = Number(document.getElementById('srv-amount').value) || 0;
+                const desc = document.getElementById('srv-desc').value.trim() || getCat(cat).label;
+                const status = state.settings.dualApproval ? 'pending' : 'verified';
+                fam.services = fam.services || [];
+                fam.services.unshift({
+                  id: 's' + Date.now(),
+                  cat,
+                  amount,
+                  desc,
+                  date: new Date().toISOString(),
+                  status,
+                  method: needOtp ? 'کد تحویل ۴ رقمی' : (state.settings.dualApproval ? 'در انتظار تأیید' : 'ثبت داخلی')
+                });
+                fam.lastVisitAt = new Date().toISOString();
+                saveState();
+                syncFamilyToCityNetwork(fam);
+                closeModal();
+                showToast(status === 'pending' ? 'خدمت ثبت شد (در انتظار تأیید سرگروه).' : 'خدمت با موفقیت ثبت شد.');
+                render();
+              };
+            };
+          }
+        }
       }
 
       const lookupBtn = document.getElementById('lookup-submit-btn');
@@ -1323,8 +1489,17 @@
           const raw = normalizeDigits(document.getElementById('lookup-input').value);
           if (!raw) return showToast('لطفاً کد ملی یا شماره را وارد کنید.');
           const hash = await sha256Hex(raw);
-          const found = state.families.find(f => normalizeDigits(f.lookupKey) === raw || f.lookupHash === hash);
-          ui.lastLookupResult = { found: Boolean(found), family: found, hash };
+          const foundLocal = state.families.find(f => normalizeDigits(f.lookupKey) === raw || f.lookupHash === hash);
+          if (foundLocal) {
+            ui.lastLookupResult = { found: true, source: 'local', family: foundLocal, hash };
+          } else if (state.settings.mode === 'network') {
+            const netRec = loadCityNetwork().find(item => item.lookupHash === hash);
+            ui.lastLookupResult = netRec
+              ? { found: true, source: 'network', networkRecord: netRec, hash }
+              : { found: false, hash };
+          } else {
+            ui.lastLookupResult = { found: false, hash };
+          }
           render();
         };
       }
@@ -1334,6 +1509,10 @@
         netToggle.onchange = (e) => {
           state.settings.mode = e.target.checked ? 'network' : 'independent';
           saveState();
+          if (state.settings.mode === 'network') {
+            syncAllToCityNetwork();
+            showToast('حالت شبکه شهری فعال شد و هش پرونده‌ها همگام‌سازی گردید.');
+          }
           render();
         };
       }

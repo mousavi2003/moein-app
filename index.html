@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>معین | سامانه مدیریت کمک‌رسانی و توانمندسازی</title>
+  <!-- بارگذاری فونت فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            olive: {
+              50: '#f6f8f4',
+              100: '#e9efe4',
+              500: '#658354',
+              600: '#516c42',
+              700: '#415636',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- اسکریپت رسمی SDK برنامک‌های ایتا -->
+  <script src="https://developer.eitaa.com/eitaa-web-app.js" defer></script>
+  <style>
+    :root {
+      --eitaa-bg: #f8faf9;
+      --eitaa-card: #ffffff;
+      --eitaa-text: #18221e;
+      --eitaa-hint: #64746e;
+      --eitaa-border: #e5ebe8;
+      --eitaa-primary: #0f766e;
+    }
+    html.dark {
+      --eitaa-bg: #0f1614;
+      --eitaa-card: #16201d;
+      --eitaa-text: #edf3f0;
+      --eitaa-hint: #8fa39b;
+      --eitaa-border: #24332e;
+      --eitaa-primary: #2dd4bf;
+    }
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background-color: var(--eitaa-bg);
+      color: var(--eitaa-text);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+    }
+    .glass-nav {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24 transition-colors duration-200">
+
+  <!-- صفحه ورود اولیه کاربر -->
+  <div id="login-screen" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-5 bg-[var(--eitaa-bg)]">
+    <div class="w-full max-w-sm rounded-3xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-6 shadow-xl space-y-5 animate-fade-up">
+      <div class="text-center space-y-2">
+        <div class="mx-auto w-14 h-14 rounded-2xl bg-brand-700 text-white flex items-center justify-center text-2xl font-extrabold shadow-md">م</div>
+        <h1 class="text-xl font-extrabold">ورود به برنامک معین</h1>
+        <p class="text-xs text-[var(--eitaa-hint)] leading-relaxed">سامانه مدیریت کمک‌رسانی و توانمندسازی گروه‌های جهادی و خیریه‌های محلی</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نام و نام خانوادگی</label>
+          <input id="login-name-input" type="text" placeholder="مثلاً: محمدرضا احمدی" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نام گروه یا هیئت</label>
+          <input id="login-group-input" type="text" placeholder="مثلاً: گروه جهادی شهید بهشتی" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نقش شما در گروه</label>
+          <select id="login-role-select" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+            <option value="سرگروه">سرگروه / مسئول مجموعه</option>
+            <option value="جهادگر">جهادگر / خادم میدانی</option>
+          </select>
+        </div>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button id="login-submit-btn" type="button" class="w-full py-3 rounded-2xl bg-brand-700 hover:bg-brand-800 text-white text-sm font-bold shadow-sm transition">ورود به پنل</button>
+        <button id="login-eitaa-btn" type="button" class="w-full py-2.5 rounded-2xl border border-[var(--eitaa-border)] hover:bg-black/5 dark:hover:bg-white/5 text-xs font-semibold transition">ورود سریع با حساب ایتا</button>
+      </div>
+      <p class="text-[10px] text-center text-[var(--eitaa-hint)]">اطلاعات ورود به صورت محلی روی دستگاه شما ذخیره می‌شود.</p>
+    </div>
+  </div>
+
+  <!-- کانتینر اصلی با اولویت موبایل -->
+  <div id="app" class="max-w-md mx-auto min-h-screen flex flex-col relative">
+
+    <!-- نوار وضعیت کوچک محیط اجرا (شبیه‌ساز ایتا یا ایتای واقعی) -->
+    <div id="env-banner" class="sticky top-0 z-40 px-3 py-1.5 text-[11px] flex items-center justify-between border-b border-[var(--eitaa-border)] bg-[var(--eitaa-card)]/95 glass-nav">
+      <div class="flex items-center gap-1.5 font-medium">
+        <span id="env-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="env-label">شبیه‌ساز ایتا / HTTPS Ready</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mode-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60">حالت مستقل</span>
+        <button id="quick-theme-btn" type="button" aria-label="تغییر تم" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- هدر اصلی -->
+    <header class="px-4 pt-3 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button id="header-back-btn" type="button" class="hidden w-9 h-9 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 transition" aria-label="بازگشت">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div>
+          <h1 id="header-title" class="text-lg font-extrabold tracking-tight flex items-center gap-1.5">
+            <span class="inline-flex w-7 h-7 rounded-xl bg-brand-700 text-white items-center justify-center text-xs shadow-sm">م</span>
+            <span>معین</span>
+          </h1>
+          <p id="header-subtitle" class="text-[11px] text-[var(--eitaa-hint)]">مدیریت کمک‌رسانی و توانمندسازی جهادی</p>
+        </div>
+      </div>
+      <div id="user-chip" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-xs">
+        <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-200 flex items-center justify-center font-bold text-[11px]">م</span>
+        <span class="font-medium truncate max-w-[85px]" id="header-user-name">سرگروه</span>
+      </div>
+    </header>
+
+    <!-- محتوای صفحات -->
+    <main id="main-content" class="flex-1 px-4 pt-2 pb-6 space-y-4"></main>
+
+    <!-- نوار ناوبری پایین صفحه (۴ تب اصلی) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40">
+      <div class="max-w-md mx-auto bg-[var(--eitaa-card)]/95 glass-nav border-t border-[var(--eitaa-border)] px-2 pt-1.5 pb-2.5 grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+        <button data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-[11px] font-semibold">داشبورد</span>
+        </button>
+        <button data-tab="cases" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[11px] font-medium">پرونده‌ها</span>
+        </button>
+        <button data-tab="lookup" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          <span class="text-[11px] font-medium">استعلام</span>
+        </button>
+        <button data-tab="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="text-[11px] font-medium">تنظیمات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ظرف مودال عمومی -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div id="modal-body" class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-5 shadow-2xl animate-fade-up"></div>
+  </div>
+
+  <!-- پیام کوتاه (Toast) به جای alert -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-emerald-600 text-xs font-medium shadow-lg max-w-[90vw] text-center"></div>
+
+  <script>
+    /**
+     * =========================================================
+     * 1. لایه آداپتور رسمی پیام‌رسان ایتا (EitaaAdapter)
+     *    سازگار با WebView اندروید/دسکتاپ و iframe نسخه وب
+     * =========================================================
+     */
+    const EitaaAdapter = (() => {
+      let wa = null;
+      let isRealEitaa = false;
+      let envMode = 'Browser Demo';
+      let user = { id: 10042, first_name: 'محمدرضا', last_name: 'احمدی', username: 'sargorouh_demo' };
+      let backHandler = null;
+
+      function detectEnvironment() {
+        const inIframe = (() => {
+          try { return window.self !== window.top; } catch (e) { return true; }
+        })();
+
+        if (window.Eitaa && window.Eitaa.WebApp) {
+          wa = window.Eitaa.WebApp;
+          isRealEitaa = Boolean(wa.initData && wa.initData.length > 0);
+          envMode = isRealEitaa ? (inIframe ? 'Eitaa Web (iframe)' : 'Eitaa WebView') : 'Browser Demo';
+        } else {
+          envMode = inIframe ? 'Iframe Preview' : 'Browser Demo';
+        }
+      }
+
+      function applyThemeParams() {
+        if (isRealEitaa && wa.themeParams) {
+          const tp = wa.themeParams;
+          if (wa.colorScheme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else if (wa.colorScheme === 'light') {
+            document.documentElement.classList.remove('dark');
+          }
+          if (tp.bg_color) document.documentElement.style.setProperty('--eitaa-bg', tp.bg_color);
+          if (tp.secondary_bg_color) document.documentElement.style.setProperty('--eitaa-card', tp.secondary_bg_color);
+          if (tp.text_color) document.documentElement.style.setProperty('--eitaa-text', tp.text_color);
+          if (tp.hint_color) document.documentElement.style.setProperty('--eitaa-hint', tp.hint_color);
+          if (tp.button_color) document.documentElement.style.setProperty('--eitaa-primary', tp.button_color);
+        }
+      }
+
+      function init() {
+        detectEnvironment();
+        if (wa) {
+          try { wa.ready(); } catch (e) {}
+          try { if (wa.expand) wa.expand(); } catch (e) {}
+          if (isRealEitaa && wa.initDataUnsafe && wa.initDataUnsafe.user) {
+            user = wa.initDataUnsafe.user;
+          }
+          applyThemeParams();
+          if (wa.onEvent) {
+            wa.onEvent('themeChanged', applyThemeParams);
+          }
+          if (wa.BackButton && wa.BackButton.onClick) {
+            wa.BackButton.onClick(() => {
+              if (typeof backHandler === 'function') backHandler();
+            });
+          }
+        }
+      }
+
+      function setBackButton(visible, onClickFn) {
+        backHandler = onClickFn || null;
+        const headerBack = document.getElementById('header-back-btn');
+        if (headerBack) {
+          if (visible) {
+            headerBack.classList.remove('hidden');
+            headerBack.classList.add('flex');
+            headerBack.onclick = () => { if (backHandler) backHandler(); };
+          } else {
+            headerBack.classList.add('hidden');
+            headerBack.classList.remove('flex');
+            headerBack.onclick = null;
+          }
+        }
+        if (isRealEitaa && wa && wa.BackButton) {
+          try {
+            if (visible) wa.BackButton.show();
+            else wa.BackButton.hide();
+          } catch (e) {}
+        }
+      }
+
+      function openEitaaLink(url, fallbackText) {
+        if (isRealEitaa && wa && wa.openEitaaLink) {
+          try {
+            wa.openEitaaLink(url);
+            return;
+          } catch (e) {}
+        }
+        showToast(fallbackText || `شبیه‌سازی باز کردن لینک در ایتا: ${url}`);
+      }
+
+      function haptic(type = 'light') {
+        if (isRealEitaa && wa && wa.HapticFeedback) {
+          try { wa.HapticFeedback.impactOccurred(type); } catch (e) {}
+        }
+      }
+
+      return {
+        init,
+        setBackButton,
+        openEitaaLink,
+        haptic,
+        getInfo: () => ({ isRealEitaa, envMode, user, httpsReady: location.protocol === 'https:' || location.hostname === 'localhost' }),
+        toggleLocalTheme: () => {
+          document.documentElement.classList.toggle('dark');
+          const isDark = document.documentElement.classList.contains('dark');
+          localStorage.setItem('moein_theme', isDark ? 'dark' : 'light');
+          return isDark;
+        }
+      };
+    })();
+
+    /**
+     * =========================================================
+     * 2. ثابت‌ها، قالب‌های ۶گانه و مراحل نردبان توانمندسازی
+     * =========================================================
+     */
+    const STORAGE_KEY = 'moein_state_v1';
+
+    const CATEGORIES = [
+      { id: 'livelihood', label: 'معیشت و ارزاق', short: 'معیشت', color: 'emerald', icon: '🧺' },
+      { id: 'education', label: 'تحصیل و آموزش', short: 'تحصیل', color: 'sky', icon: '📚' },
+      { id: 'health', label: 'سلامت و درمان', short: 'درمان', color: 'rose', icon: '🩺' },
+      { id: 'housing', label: 'سکونت و مسکن', short: 'مسکن', color: 'amber', icon: '🏠' },
+      { id: 'employment', label: 'اشتغال و مهارت', short: 'اشتغال', color: 'indigo', icon: '🛠️' },
+      { id: 'social', label: 'حمایت اجتماعی', short: 'اجتماعی', color: 'teal', icon: '🤝' },
+    ];
+
+    const STAGES = [
+      { id: 1, title: 'تثبیت فوری', desc: 'رفع خطرهای آنی و معیشت پایه', barClass: 'bg-rose-500', badgeClass: 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300' },
+      { id: 2, title: 'رفع موانع', desc: 'درمان، تحصیل و تعمیرات منزل', barClass: 'bg-amber-500', badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' },
+      { id: 3, title: 'ایجاد درآمد', desc: 'مهارت‌آموزی و ابزار کار', barClass: 'bg-sky-500', badgeClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300' },
+      { id: 4, title: 'خروج باعزت', desc: 'خودکفایی و تثبیت پایدار', barClass: 'bg-emerald-600', badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300' },
+    ];
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      return d.toISOString();
+    }
+
+    function createSeedState() {
+      return {
+        currentUser: null,
+        settings: {
+          mode: 'independent', // 'independent' | 'network'
+          dualApproval: false,
+          deliveryOtp: false,
+        },
+        families: [
+          {
+            id: 'f104',
+            code: 'خانواده #۱۰۴',
+            lookupKey: '0012345678',
+            lookupHash: 'a3f8c2...91b4',
+            members: 4,
+            track: 'empowerment', // 'empowerment' | 'ongoing'
+            stage: 1,
+            stageEnteredAt: daysAgoISO(138), // راکد (> 4 ماه)
+            lastVisitAt: daysAgoISO(49),     // فراموش‌شده (> 45 روز)
+            openNeeds: ['livelihood', 'health'],
+            note: 'نیاز به پیگیری دندانپزشکی فرزند و بسته ارزاق ماهانه',
+            services: [
+              { id: 's1', cat: 'livelihood', amount: 1800000, desc: 'بسته معیشتی کامل آبان‌ماه', date: daysAgoISO(49), status: 'verified', method: 'ثبت داخلی' },
+              { id: 's2', cat: 'education', amount: 950000, desc: 'لوازم‌التحریر و کیف مدرسه', date: daysAgoISO(72), status: 'verified', method: 'ثبت داخلی' }
+            ]
+          },
+          {
+            id: 'f118',
+            code: 'خانواده #۱۱۸',
+            lookupKey: '09123456789',
+            lookupHash: '7b1d0e...42f9',
+            members: 3,
+            track: 'empowerment',
+            stage: 2,
+            stageEnteredAt: daysAgoISO(45),
+            lastVisitAt: daysAgoISO(4),
+            openNeeds: ['housing', 'health'],
+            note: 'ایزوگام سقف انجام شد؛ نوبت ویزیت چشم باقی مانده',
+            services: [
+              { id: 's3', cat: 'livelihood', amount: 1900000, desc: 'بسته معیشتی آذرماه', date: daysAgoISO(4), status: 'verified', method: 'کد تحویل ۴ رقمی' },
+              { id: 's4', cat: 'housing', amount: 6500000, desc: 'تعمیرات ضروری سقف و لوله', date: daysAgoISO(21), status: 'verified', method: 'تأیید سرگروه' },
+              { id: 's5', cat: 'health', amount: 1200000, desc: 'خرید داروهای تخصصی', date: daysAgoISO(35), status: 'pending', method: 'در انتظار تأیید' }
+            ]
+          },
+          {
+            id: 'f125',
+            code: 'خانواده #۱۲۵',
+            lookupKey: '0098765432',
+            lookupHash: 'c9e41a...07d3',
+            members: 5,
+            track: 'empowerment',
+            stage: 3,
+            stageEnteredAt: daysAgoISO(30),
+            lastVisitAt: daysAgoISO(12),
+            openNeeds: ['employment'],
+            note: 'در حال گذراندن دوره خیاطی؛ آماده دریافت چرخ کارگاهی',
+            services: [
+              { id: 's6', cat: 'employment', amount: 8500000, desc: 'شهریه دوره مهارت‌آموزی و ابزار اولیه', date: daysAgoISO(12), status: 'verified', method: 'تأیید سرگروه' },
+              { id: 's7', cat: 'social', amount: 1500000, desc: 'مشاوره حقوقی و بیمه تأمین اجتماعی', date: daysAgoISO(40), status: 'verified', method: 'ثبت داخلی' }
+            ]
+          },
+          {
+            id: 'f132',
+            code: 'خانواده #۱۳۲',
+            lookupKey: '0055667788',
+            lookupHash: '5d2a9f...88e1',
+            members: 2,
+            track: 'ongoing',
+            stage: 4,
+            stageEnteredAt: daysAgoISO(90),
+            lastVisitAt: daysAgoISO(15),
+            openNeeds: ['health'],
+            note: 'زوج سالمند تحت حمایت پایدار؛ نیاز به داروی ماهانه',
+            services: [
+              { id: 's8', cat: 'health', amount: 1650000, desc: 'نسخه دارویی ماهانه', date: daysAgoISO(15), status: 'verified', method: 'ثبت داخلی' },
+              { id: 's9', cat: 'livelihood', amount: 1400000, desc: 'بسته ارزاق ویژه سالمندان', date: daysAgoISO(19), status: 'verified', method: 'ثبت داخلی' }
+            ]
+          },
+          {
+            id: 'f140',
+            code: 'خانواده #۱۴۰',
+            lookupKey: '0044332211',
+            lookupHash: 'e1c73b...55a0',
+            members: 3,
+            track: 'empowerment',
+            stage: 4,
+            stageEnteredAt: daysAgoISO(22),
+            lastVisitAt: daysAgoISO(20),
+            openNeeds: [],
+            note: 'رسیدن به درآمد پایدار کارگاه خانگی؛ دوره تثبیت ۶۰ روزه',
+            services: [
+              { id: 's10', cat: 'employment', amount: 4200000, desc: 'کمک‌هزینه خرید مواد اولیه کارگاه', date: daysAgoISO(20), status: 'verified', method: 'تأیید سرگروه' }
+            ]
+          }
+        ],
+        discrepancies: []
+      };
+    }
+
+    let state = null;
+    state = loadState();
+    let ui = {
+      activeTab: 'dashboard', // 'dashboard' | 'cases' | 'lookup' | 'settings'
+      selectedFamilyId: null,
+      dashboardRange: 'month', // 'month' | 'season' | 'all'
+      caseSearch: '',
+      caseFilterStage: 'all',
+      caseFilterCat: 'all',
+      lastLookupResult: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const seed = createSeedState();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(next = state) {
+      state = next;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /**
+     * =========================================================
+     * 3. توابع کمکی (SHA-256، قالب‌بندی عدد، تاریخ و پیام)
+     * =========================================================
+     */
+    async function sha256Hex(text) {
+      const normalized = String(text || '').trim();
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('moein_salt_' + normalized));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // fallback ساده در محیط‌های غیر HTTPS
+      let h = 2166136261;
+      for (let i = 0; i < normalized.length; i++) {
+        h ^= normalized.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).padStart(16, '0') + 'fallback';
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('fa-IR');
+    }
+
+    function toFaDigits(val) {
+      return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    }
+
+    function normalizeDigits(val) {
+      return String(val || '')
+        .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+        .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    function daysSince(iso) {
+      if (!iso) return 999;
+      return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+    }
+
+    function formatRelativeDate(iso) {
+      const d = daysSince(iso);
+      if (d === 0) return 'امروز';
+      if (d === 1) return 'دیروز';
+      return `${toFaDigits(d)} روز پیش`;
+    }
+
+    function getCat(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function getStage(id) {
+      return STAGES.find(s => s.id === Number(id)) || STAGES[0];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 2600);
+    }
+
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      const body = document.getElementById('modal-body');
+      body.innerHTML = html;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      root.onclick = (e) => {
+        if (e.target === root) closeModal();
+      };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    /**
+     * =========================================================
+     * 4. رندر هدر، نوار ناوبری و وضعیت محیط
+     * =========================================================
+     */
+    function updateChrome() {
+      const info = EitaaAdapter.getInfo();
+      const activeUser = state.currentUser || { name: info.user.first_name || 'سرگروه', role: 'سرگروه', group: 'گروه جهادی' };
+      document.getElementById('env-label').textContent = `${info.envMode} / ${info.httpsReady ? 'HTTPS Ready' : 'Local Mode'}`;
+      document.getElementById('header-user-name').textContent = activeUser.name;
+      const avatarEl = document.getElementById('header-user-avatar');
+      if (avatarEl) avatarEl.textContent = (activeUser.name || 'م').trim().charAt(0);
+
+      const modeBadge = document.getElementById('mode-badge');
+      if (state.settings.mode === 'network') {
+        modeBadge.textContent = 'متصل به شبکه شهر';
+        modeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/60';
+      } else {
+        modeBadge.textContent = 'حالت مستقل';
+        modeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60';
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === ui.activeTab && !ui.selectedFamilyId;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-brand-700 dark:text-brand-400 bg-brand-50/80 dark:bg-brand-950/40'
+          : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition gap-1 text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5';
+      });
+
+      const titleEl = document.getElementById('header-title');
+      const subEl = document.getElementById('header-subtitle');
+      if (ui.selectedFamilyId) {
+        const fam = state.families.find(f => f.id === ui.selectedFamilyId);
+        titleEl.innerHTML = `<span>${fam ? fam.code : 'جزئیات پرونده'}</span>`;
+        subEl.textContent = fam && fam.track === 'ongoing' ? 'مسیر حمایت پایدار (سالمندان/ازکارافتاده)' : 'مسیر ۴ مرحله‌ای توانمندسازی';
+        EitaaAdapter.setBackButton(true, () => {
+          ui.selectedFamilyId = null;
+          render();
+        });
+      } else {
+        titleEl.innerHTML = `<span class="inline-flex w-7 h-7 rounded-xl bg-brand-700 text-white items-center justify-center text-xs shadow-sm">م</span><span>معین</span>`;
+        subEl.textContent = activeUser.group || 'مدیریت کمک‌رسانی و توانمندسازی جهادی';
+        EitaaAdapter.setBackButton(false, null);
+      }
+    }
+
+    /**
+     * =========================================================
+     * 5. تب ۱: داشبورد مدیریتی سرگروه
+     * =========================================================
+     */
+    function getFilteredServices() {
+      const limitDays = ui.dashboardRange === 'month' ? 30 : ui.dashboardRange === 'season' ? 90 : 99999;
+      const all = [];
+      state.families.forEach(f => {
+        (f.services || []).forEach(s => {
+          if (daysSince(s.date) <= limitDays) {
+            all.push({ ...s, familyId: f.id, familyCode: f.code });
+          }
+        });
+      });
+      return all;
+    }
+
+    function renderDashboard() {
+      const services = getFilteredServices();
+      const totalAmount = services.reduce((acc, s) => acc + Number(s.amount || 0), 0);
+      const coveredFamilies = new Set(services.map(s => s.familyId)).size;
+      const verificationActive = state.settings.dualApproval || state.settings.deliveryOtp;
+      const verifiedCount = services.filter(s => s.status === 'verified').length;
+      const verifiedPct = services.length ? Math.round((verifiedCount / services.length) * 100) : 100;
+      const avgVisitGap = state.families.length
+        ? Math.round(state.families.reduce((acc, f) => acc + daysSince(f.lastVisitAt), 0) / state.families.length)
+        : 0;
+
+      const stageCounts = STAGES.map(s => ({
+        ...s,
+        count: state.families.filter(f => f.track === 'empowerment' && f.stage === s.id).length
+      }));
+      const ongoingCount = state.families.filter(f => f.track === 'ongoing').length;
+      const totalFamilies = Math.max(1, state.families.length);
+
+      const forgottenFamilies = state.families.filter(f => daysSince(f.lastVisitAt) > 45);
+      const stagnantFamilies = state.families.filter(f => f.track === 'empowerment' && f.stage === 1 && daysSince(f.stageEnteredAt) > 120);
+      const pendingApprovals = [];
+      state.families.forEach(f => {
+        (f.services || []).forEach(s => {
+          if (s.status === 'pending') pendingApprovals.push({ famId: f.id, famCode: f.code, ...s });
+        });
+      });
+
+      return `
+        <section class="space-y-4 animate-fade-up">
+          <!-- فیلتر بازه زمانی -->
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">نبض عملکرد گروه</h2>
+            <div class="flex gap-1 bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-1 rounded-xl">
+              ${[
+                { id: 'month', label: 'این ماه' },
+                { id: 'season', label: 'فصل' },
+                { id: 'all', label: 'کل دوره' }
+              ].map(r => `
+                <button data-range="${r.id}" class="range-btn px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
+                  ui.dashboardRange === r.id
+                    ? 'bg-brand-700 text-white shadow-sm'
+                    : 'text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5'
+                }">${r.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- ۴ کارت کلیدی آمار -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[var(--eitaa-hint)]">خدمات ثبت‌شده</div>
+              <div class="text-xl font-extrabold mt-1">${toFaDigits(services.length)} <span class="text-xs font-medium text-[var(--eitaa-hint)]">مورد</span></div>
+            </div>
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[var(--eitaa-hint)]">پوشش داده‌شده</div>
+              <div class="text-xl font-extrabold mt-1">${toFaDigits(coveredFamilies)} <span class="text-xs font-medium text-[var(--eitaa-hint)]">از ${toFaDigits(state.families.length)}</span></div>
+            </div>
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-3.5 shadow-sm">
+              <div class="text-[11px] text-[var(--eitaa-hint)]">ارزش مالی خدمات</div>
+              <div class="text-sm font-extrabold mt-1.5 text-brand-700 dark:text-brand-400">${formatMoney(totalAmount)} <span class="text-[10px] font-normal text-[var(--eitaa-hint)]">تومان</span></div>
+            </div>
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-3.5 shadow-sm">
+              ${verificationActive ? `
+                <div class="text-[11px] text-[var(--eitaa-hint)]">درصد تحویل تأییدشده</div>
+                <div class="text-xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">${toFaDigits(verifiedPct)}٪</div>
+              ` : `
+                <div class="text-[11px] text-[var(--eitaa-hint)]">میانگین فاصله سرکشی</div>
+                <div class="text-xl font-extrabold mt-1">${toFaDigits(avgVisitGap)} <span class="text-xs font-medium text-[var(--eitaa-hint)]">روز</span></div>
+              `}
+            </div>
+          </div>
+
+          <!-- نمودار توزیع در نردبان ۴ مرحله‌ای توانمندسازی -->
+          <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">نردبان توانمندسازی</h3>
+              <span class="text-[10px] text-[var(--eitaa-hint)]">${toFaDigits(state.families.length)} پرونده فعال</span>
+            </div>
+            <div class="flex h-3 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 gap-0.5">
+              ${stageCounts.map(s => s.count > 0 ? `<div class="${s.barClass}" style="width:${(s.count / totalFamilies) * 100}%" title="${s.title}"></div>` : '').join('')}
+              ${ongoingCount > 0 ? `<div class="bg-violet-500" style="width:${(ongoingCount / totalFamilies) * 100}%" title="حمایت پایدار"></div>` : ''}
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${stageCounts.map(s => `
+                <button data-jump-stage="${s.id}" class="jump-stage-btn flex items-center justify-between px-2.5 py-2 rounded-xl border border-[var(--eitaa-border)] text-[11px] hover:bg-black/5 dark:hover:bg-white/5 transition">
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${s.barClass}"></span>
+                    <span class="font-medium">${s.title}</span>
+                  </span>
+                  <span class="font-extrabold">${toFaDigits(s.count)}</span>
+                </button>
+              `).join('')}
+              <button data-jump-stage="ongoing" class="jump-stage-btn col-span-2 flex items-center justify-between px-2.5 py-2 rounded-xl border border-[var(--eitaa-border)] text-[11px] hover:bg-black/5 dark:hover:bg-white/5 transition">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-violet-500"></span>
+                  <span class="font-medium">حمایت پایدار (سالمندان و ازکارافتادگان)</span>
+                </span>
+                <span class="font-extrabold">${toFaDigits(ongoingCount)}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- پنل اقدامات فوری سرگروه -->
+          <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2.5">
+            <h3 class="text-sm font-bold">اقدامات فوری سرگروه</h3>
+            ${verificationActive && pendingApprovals.length > 0 ? `
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">در انتظار تأیید شما (${toFaDigits(pendingApprovals.length)} مورد)</div>
+                ${pendingApprovals.map(p => `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${p.famCode} • ${getCat(p.cat).short}</div>
+                      <div class="text-[10px] text-[var(--eitaa-hint)] truncate">${p.desc} (${formatMoney(p.amount)} ت)</div>
+                    </div>
+                    <button data-approve-fam="${p.famId}" data-approve-srv="${p.id}" class="approve-srv-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">تأیید</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${forgottenFamilies.length > 0 ? `
+              <div class="p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60 text-xs">
+                <div class="font-bold text-rose-700 dark:text-rose-300">رادار خانواده‌های فراموش‌شده (${toFaDigits(forgottenFamilies.length)})</div>
+                <div class="text-[10px] text-[var(--eitaa-hint)] mt-0.5">${forgottenFamilies.map(f => f.code).join('، ')} — بیش از ۴۵ روز بدون سرکشی</div>
+              </div>
+            ` : ''}
+
+            ${stagnantFamilies.length > 0 ? `
+              <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-xs">
+                <div class="font-bold text-sky-700 dark:text-sky-300">پرونده‌های راکد در مرحله ۱ (${toFaDigits(stagnantFamilies.length)})</div>
+                <div class="text-[10px] text-[var(--eitaa-hint)] mt-0.5">${stagnantFamilies.map(f => f.code).join('، ')} — بیش از ۴ ماه بدون ارتقا</div>
+              </div>
+            ` : ''}
+
+            ${(() => {
+              const urgentNeedFamilies = state.families.filter(f => (f.openNeeds || []).length > 0);
+              if (urgentNeedFamilies.length === 0) return '';
+              return `
+                <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs space-y-1.5">
+                  <div class="font-bold text-emerald-800 dark:text-emerald-300">خانواده‌های دارای نیاز باز فوری (${toFaDigits(urgentNeedFamilies.length)})</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${urgentNeedFamilies.slice(0, 6).map(f => `
+                      <button data-open-family="${f.id}" class="open-family-btn px-2 py-1 rounded-lg bg-white/80 dark:bg-black/20 border border-emerald-200 dark:border-emerald-800 text-[10px] font-bold hover:opacity-80">
+                        ${f.code} (${toFaDigits(f.openNeeds.length)} نیاز)
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            })()}
+
+            ${(!verificationActive || pendingApprovals.length === 0) && forgottenFamilies.length === 0 && stagnantFamilies.length === 0 && state.families.every(f => (f.openNeeds || []).length === 0) ? `
+              <div class="text-xs text-[var(--eitaa-hint)] text-center py-2">همه پرونده‌ها و سرکشی‌ها به‌روز هستند.</div>
+            ` : ''}
+          </div>
+
+          <!-- دکمه تولید گزارش شفاف برای خیرین -->
+          <button id="open-donor-report" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-800 to-teal-600 text-white text-sm font-extrabold shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
+            <span>ساخت کارت گزارش شفاف خیرین (PNG / اکسل)</span>
+          </button>
+        </section>
+      `;
+    }
+
+    function downloadReportImage(reportData) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1040;
+      const ctx = canvas.getContext('2d');
+
+      function drawRoundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // پس‌زمینه گرادیانت
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#115e59');
+      grad.addColorStop(1, '#0f766e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // کارت داخلی سفید شفاف
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      drawRoundRect(40, 40, canvas.width - 80, canvas.height - 80, 32);
+      ctx.fill();
+
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px Vazirmatn, sans-serif';
+      ctx.fillText('گزارش شفاف عملکرد — معین', canvas.width - 80, 125);
+
+      ctx.font = '24px Vazirmatn, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      const groupName = (state.currentUser && state.currentUser.group) || 'گروه جهادی';
+      ctx.fillText(`${groupName} | بدون افشای هویت نیازمندان`, canvas.width - 80, 170);
+
+      // باکس‌های آمار کلیدی
+      const stats = [
+        { label: 'خدمات ثبت‌شده', value: `${toFaDigits(reportData.serviceCount)} مورد` },
+        { label: 'رسیده به خودکفایی', value: `${toFaDigits(reportData.selfReliantCount)} خانواده` },
+        { label: 'خانواده‌های تحت پوشش', value: `${toFaDigits(reportData.familyCount)} خانواده` },
+        { label: 'ارزش کل خدمات', value: `${formatMoney(reportData.totalAmount)} تومان` }
+      ];
+      stats.forEach((st, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = col === 0 ? canvas.width - 430 : 80;
+        const y = 220 + row * 145;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        drawRoundRect(x, y, 350, 120, 20);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.font = '20px Vazirmatn, sans-serif';
+        ctx.fillText(st.label, x + 325, y + 45);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 30px Vazirmatn, sans-serif';
+        ctx.fillText(st.value, x + 325, y + 92);
+      });
+
+      // تفکیک ۶ قالب
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Vazirmatn, sans-serif';
+      ctx.fillText('تفکیک خدمات در ۶ قالب تخصصی:', canvas.width - 80, 565);
+
+      reportData.breakdown.forEach((b, i) => {
+        const y = 620 + i * 56;
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        drawRoundRect(80, y - 34, canvas.width - 160, 46, 12);
+        ctx.fill();
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '22px Vazirmatn, sans-serif';
+        ctx.fillText(`${b.icon} ${b.label}`, canvas.width - 105, y - 2);
+
+        ctx.textAlign = 'left';
+        ctx.fillText(`${toFaDigits(b.count)} مورد • ${formatMoney(b.sum)} تومان`, 105, y - 2);
+      });
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.font = '18px Vazirmatn, sans-serif';
+      ctx.fillText('تولیدشده با برنامک معین در پیام‌رسان ایتا', canvas.width / 2, canvas.height - 65);
+
+      const triggerDownload = (href, revokeAfter) => {
+        const link = document.createElement('a');
+        link.href = href;
+        link.download = 'moein-report.png';
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 2000);
+        showToast('تصویر گزارش (PNG) دانلود شد.');
+      };
+
+      if (canvas.toBlob) {
+        canvas.toBlob((blob) => {
+          if (blob) {
+            triggerDownload(URL.createObjectURL(blob), true);
+          } else {
+            triggerDownload(canvas.toDataURL('image/png'), false);
+          }
+        }, 'image/png');
+      } else {
+        triggerDownload(canvas.toDataURL('image/png'), false);
+      }
+    }
+
+    function showLoginScreen() {
+      const screen = document.getElementById('login-screen');
+      if (!screen) return;
+      screen.classList.remove('hidden');
+      screen.classList.add('flex');
+      const submitBtn = document.getElementById('login-submit-btn');
+      const eitaaBtn = document.getElementById('login-eitaa-btn');
+
+      if (submitBtn) {
+        submitBtn.onclick = () => {
+          const name = document.getElementById('login-name-input').value.trim() || 'سرگروه معین';
+          const group = document.getElementById('login-group-input').value.trim() || 'گروه جهادی';
+          const role = document.getElementById('login-role-select').value;
+          state.currentUser = { name, group, role };
+          saveState();
+          screen.classList.add('hidden');
+          screen.classList.remove('flex');
+          render();
+        };
+      }
+
+      if (eitaaBtn) {
+        eitaaBtn.onclick = () => {
+          const info = EitaaAdapter.getInfo();
+          state.currentUser = {
+            name: info.user.first_name || 'کاربر ایتا',
+            group: 'گروه جهادی معین',
+            role: 'سرگروه'
+          };
+          saveState();
+          screen.classList.add('hidden');
+          screen.classList.remove('flex');
+          showToast('ورود سریع با حساب ایتا انجام شد.');
+          render();
+        };
+      }
+    }
+
+    function renderCases() {
+      const q = normalizeDigits(ui.caseSearch).toLowerCase();
+      const filtered = state.families.filter(f => {
+        const matchStage = ui.caseFilterStage === 'all'
+          || (ui.caseFilterStage === 'ongoing' ? f.track === 'ongoing' : f.track === 'empowerment' && String(f.stage) === String(ui.caseFilterStage));
+        const matchCat = ui.caseFilterCat === 'all' || (f.openNeeds || []).includes(ui.caseFilterCat);
+        const matchQ = !q || f.code.includes(q) || (f.lookupKey && f.lookupKey.includes(q)) || (f.note && f.note.toLowerCase().includes(q));
+        return matchStage && matchCat && matchQ;
+      });
+
+      return `
+        <section class="space-y-3 animate-fade-up">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">پرونده خانواده‌ها (${toFaDigits(filtered.length)})</h2>
+            <button id="add-family-btn" class="px-3 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">+ ثبت خانواده</button>
+          </div>
+          <input id="case-search-input" type="text" value="${ui.caseSearch}" placeholder="جست‌وجو با کد خانواده یا شماره/کد ملی..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <div class="space-y-2.5">
+            ${filtered.length === 0 ? `
+              <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-6 text-center text-xs text-[var(--eitaa-hint)]">
+                هیچ پرونده‌ای ثبت نشده است.
+              </div>
+            ` : filtered.map(f => {
+              const st = getStage(f.stage);
+              return `
+                <button data-open-family="${f.id}" class="open-family-btn w-full text-right rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-3.5 shadow-sm hover:border-brand-500/50 transition space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-sm">${f.code}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${f.track === 'ongoing' ? 'bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300' : st.badgeClass}">
+                      ${f.track === 'ongoing' ? 'حمایت پایدار' : st.title}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-[var(--eitaa-hint)] line-clamp-1">${f.note || 'بدون یادداشت'}</p>
+                  <div class="flex items-center justify-between text-[10px] text-[var(--eitaa-hint)]">
+                    <span>آخرین سرکشی: ${formatRelativeDate(f.lastVisitAt)}</span>
+                    <span>${toFaDigits((f.services || []).length)} خدمت ثبت‌شده</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLookup() {
+      const res = ui.lastLookupResult;
+      return `
+        <section class="space-y-3 animate-fade-up">
+          <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-extrabold">استعلام هش‌شده (ضدموازی‌کاری)</h2>
+            <p class="text-[11px] text-[var(--eitaa-hint)] leading-relaxed">کد ملی یا شماره تماس سرپرست را وارد کنید تا بدون افشای هویت، وضعیت دریافت کمک بررسی شود.</p>
+            <div class="flex gap-2">
+              <input id="lookup-input" type="text" placeholder="مثلاً: 0012345678" class="flex-1 px-3 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+              <button id="lookup-submit-btn" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">استعلام</button>
+            </div>
+          </div>
+          ${res ? `
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2 text-xs">
+              ${res.found ? `
+                <div class="font-bold text-amber-700 dark:text-amber-300">یافت شد: ${res.family.code}</div>
+                <div class="text-[11px] text-[var(--eitaa-hint)]">آخرین سرکشی: ${formatRelativeDate(res.family.lastVisitAt)}</div>
+                <div class="text-[10px] font-mono text-[var(--eitaa-hint)] break-all">Hash: ${res.hash}</div>
+              ` : `
+                <div class="font-bold text-emerald-700 dark:text-emerald-300">سابقه‌ای برای این کد یافت نشد.</div>
+                <div class="text-[10px] font-mono text-[var(--eitaa-hint)] break-all">Hash: ${res.hash}</div>
+              `}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderSettings() {
+      return `
+        <section class="space-y-3 animate-fade-up">
+          <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
+            <h2 class="text-sm font-extrabold">حالت فعالیت گروه</h2>
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <span>اتصال به شبکه هم‌افزایی شهر</span>
+              <input id="toggle-network-mode" type="checkbox" ${state.settings.mode === 'network' ? 'checked' : ''} class="w-4 h-4 accent-brand-700" />
+            </label>
+          </div>
+          <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold">تنظیمات تأیید و صحت‌سنجی تحویل</h2>
+              <span class="text-[10px] text-[var(--eitaa-hint)]">اختیاری</span>
+            </div>
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer">
+              <div>
+                <div class="font-bold">تأیید دوامضایی سرگروه</div>
+                <div class="text-[10px] text-[var(--eitaa-hint)]">ثبت جهادگر پس از تأیید سرگروه نهایی می‌شود.</div>
+              </div>
+              <input id="toggle-dual-approval" type="checkbox" ${state.settings.dualApproval ? 'checked' : ''} class="w-4 h-4 accent-brand-700" />
+            </label>
+            <label class="flex items-center justify-between gap-2 text-xs cursor-pointer pt-2 border-t border-[var(--eitaa-border)]">
+              <div>
+                <div class="font-bold">کد تحویل لحظه‌ای ۴ رقمی</div>
+                <div class="text-[10px] text-[var(--eitaa-hint)]">ارسال کد یک‌بارمصرف در ایتا هنگام تحویل خدمت.</div>
+              </div>
+              <input id="toggle-delivery-otp" type="checkbox" ${state.settings.deliveryOtp ? 'checked' : ''} class="w-4 h-4 accent-brand-700" />
+            </label>
+          </div>
+          <button id="logout-btn" class="w-full py-3 rounded-2xl border border-[var(--eitaa-border)] text-xs font-bold hover:bg-black/5 dark:hover:bg-white/5 transition">
+            تغییر حساب / خروج
+          </button>
+          <button id="reset-demo-btn" class="w-full py-3 rounded-2xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
+            پاک‌سازی کامل داده‌ها (شروع از صفر)
+          </button>
+        </section>
+      `;
+    }
+
+    function render() {
+      updateChrome();
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      if (ui.selectedFamilyId) {
+        const fam = state.families.find(f => f.id === ui.selectedFamilyId);
+        main.innerHTML = fam ? `
+          <section class="space-y-3 animate-fade-up">
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold">${fam.code}</h2>
+                <span class="text-[11px] text-[var(--eitaa-hint)]">${toFaDigits(fam.members)} نفر</span>
+              </div>
+              <p class="text-xs text-[var(--eitaa-hint)]">${fam.note || 'بدون یادداشت'}</p>
+            </div>
+            <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2">
+              <h3 class="text-xs font-bold">تاریخچه خدمات (${toFaDigits((fam.services || []).length)})</h3>
+              ${(fam.services || []).length === 0 ? `<div class="text-[11px] text-[var(--eitaa-hint)]">هنوز خدمتی ثبت نشده است.</div>` : (fam.services || []).map(s => `
+                <div class="p-2.5 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] text-xs flex items-center justify-between">
+                  <div>
+                    <div class="font-bold">${getCat(s.cat).icon} ${getCat(s.cat).short}</div>
+                    <div class="text-[10px] text-[var(--eitaa-hint)]">${s.desc}</div>
+                  </div>
+                  <div class="text-left text-[10px] font-bold">${formatMoney(s.amount)} ت</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : '';
+      } else if (ui.activeTab === 'dashboard') {
+        main.innerHTML = renderDashboard();
+      } else if (ui.activeTab === 'cases') {
+        main.innerHTML = renderCases();
+      } else if (ui.activeTab === 'lookup') {
+        main.innerHTML = renderLookup();
+      } else if (ui.activeTab === 'settings') {
+        main.innerHTML = renderSettings();
+      }
+      bindEvents();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.onclick = () => {
+          ui.dashboardRange = btn.dataset.range;
+          render();
+        };
+      });
+
+      document.querySelectorAll('.jump-stage-btn').forEach(btn => {
+        btn.onclick = () => {
+          ui.caseFilterStage = btn.dataset.jumpStage;
+          ui.activeTab = 'cases';
+          render();
+        };
+      });
+
+      document.querySelectorAll('.open-family-btn').forEach(btn => {
+        btn.onclick = () => {
+          ui.selectedFamilyId = btn.dataset.openFamily;
+          render();
+        };
+      });
+
+      document.querySelectorAll('.approve-srv-btn').forEach(btn => {
+        btn.onclick = () => {
+          const fam = state.families.find(f => f.id === btn.dataset.approveFam);
+          if (fam) {
+            const srv = (fam.services || []).find(s => s.id === btn.dataset.approveSrv);
+            if (srv) srv.status = 'verified';
+            saveState();
+            showToast('خدمت با موفقیت تأیید شد.');
+            render();
+          }
+        };
+      });
+
+      const donorBtn = document.getElementById('open-donor-report');
+      if (donorBtn) {
+        donorBtn.onclick = () => {
+          const services = getFilteredServices();
+          const totalAmount = services.reduce((acc, s) => acc + Number(s.amount || 0), 0);
+          const selfReliantCount = state.families.filter(f => f.track === 'empowerment' && f.stage === 4).length;
+          const breakdown = CATEGORIES.map(c => {
+            const items = services.filter(s => s.cat === c.id);
+            return { ...c, count: items.length, sum: items.reduce((a, b) => a + Number(b.amount || 0), 0) };
+          });
+          const reportData = { serviceCount: services.length, selfReliantCount, familyCount: state.families.length, totalAmount, breakdown };
+          const groupName = (state.currentUser && state.currentUser.group) || 'گروه جهادی';
+          const reportText = [
+            `گزارش شفاف عملکرد — برنامک معین`,
+            `${groupName} (بدون افشای هویت نیازمندان)`,
+            `• خدمات ثبت‌شده: ${toFaDigits(reportData.serviceCount)} مورد`,
+            `• خانواده‌های تحت پوشش: ${toFaDigits(reportData.familyCount)} خانواده`,
+            `• رسیده به خودکفایی: ${toFaDigits(reportData.selfReliantCount)} خانواده`,
+            `• ارزش کل خدمات: ${formatMoney(reportData.totalAmount)} تومان`,
+            ``,
+            `تفکیک خدمات در ۶ قالب تخصصی:`,
+            ...breakdown.map(b => `${b.icon} ${b.label}: ${toFaDigits(b.count)} مورد (${formatMoney(b.sum)} تومان)`)
+          ].join('\n');
+
+          openModal(`
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">کارت گزارش شفاف خیرین</h3>
+                <button id="close-modal-x" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
+              </div>
+              <div class="p-3 rounded-2xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] text-xs leading-relaxed whitespace-pre-line text-[var(--eitaa-text)] max-h-52 overflow-y-auto">${reportText}</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="download-png-btn" class="py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">دانلود تصویر (PNG)</button>
+                <button id="download-csv-btn" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition">دانلود اکسل (CSV)</button>
+                <button id="copy-report-btn" class="py-2.5 rounded-xl border border-[var(--eitaa-border)] hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold transition">کپی متن گزارش</button>
+                <button id="share-eitaa-btn" class="py-2.5 rounded-xl border border-brand-600 text-brand-700 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/30 text-xs font-bold transition">انتشار در ایتا</button>
+              </div>
+              <button id="close-modal-btn" class="w-full py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold text-[var(--eitaa-hint)]">بستن</button>
+            </div>
+          `);
+
+          document.getElementById('download-png-btn').onclick = () => downloadReportImage(reportData);
+          document.getElementById('download-csv-btn').onclick = () => {
+            const bom = '\uFEFF';
+            const rows = [
+              ['قالب خدمت', 'تعداد مورد', 'ارزش کل (تومان)'],
+              ...breakdown.map(b => [b.label, b.count, b.sum]),
+              ['جمع کل', reportData.serviceCount, reportData.totalAmount]
+            ];
+            const csv = bom + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'moein-report.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 2000);
+            showToast('فایل اکسل گزارش (CSV) دانلود شد.');
+          };
+          document.getElementById('copy-report-btn').onclick = () => {
+            copyTextSafe(reportText);
+            showToast('متن گزارش در کلیپ‌بورد کپی شد.');
+          };
+          document.getElementById('share-eitaa-btn').onclick = () => {
+            EitaaAdapter.openEitaaLink(`https://eitaa.com/share/url?text=${encodeURIComponent(reportText)}`, 'متن گزارش برای انتشار در ایتا آماده است.');
+          };
+          document.getElementById('close-modal-btn').onclick = closeModal;
+          document.getElementById('close-modal-x').onclick = closeModal;
+        };
+      }
+
+      const searchInput = document.getElementById('case-search-input');
+      if (searchInput) {
+        searchInput.oninput = (e) => {
+          ui.caseSearch = e.target.value;
+          render();
+        };
+      }
+
+      const lookupBtn = document.getElementById('lookup-submit-btn');
+      if (lookupBtn) {
+        lookupBtn.onclick = async () => {
+          const raw = normalizeDigits(document.getElementById('lookup-input').value);
+          if (!raw) return showToast('لطفاً کد ملی یا شماره را وارد کنید.');
+          const hash = await sha256Hex(raw);
+          const found = state.families.find(f => normalizeDigits(f.lookupKey) === raw || f.lookupHash === hash);
+          ui.lastLookupResult = { found: Boolean(found), family: found, hash };
+          render();
+        };
+      }
+
+      const netToggle = document.getElementById('toggle-network-mode');
+      if (netToggle) {
+        netToggle.onchange = (e) => {
+          state.settings.mode = e.target.checked ? 'network' : 'independent';
+          saveState();
+          render();
+        };
+      }
+
+      const dualToggle = document.getElementById('toggle-dual-approval');
+      if (dualToggle) {
+        dualToggle.onchange = (e) => {
+          state.settings.dualApproval = e.target.checked;
+          saveState();
+          render();
+        };
+      }
+
+      const otpToggle = document.getElementById('toggle-delivery-otp');
+      if (otpToggle) {
+        otpToggle.onchange = (e) => {
+          state.settings.deliveryOtp = e.target.checked;
+          saveState();
+          render();
+        };
+      }
+
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.onclick = () => {
+          state.currentUser = null;
+          saveState();
+          showLoginScreen();
+        };
+      }
+
+      const resetBtn = document.getElementById('reset-demo-btn');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          const prevUser = state.currentUser;
+          const prevSettings = state.settings;
+          saveState({
+            currentUser: prevUser,
+            settings: prevSettings,
+            families: [],
+            discrepancies: []
+          });
+          ui.selectedFamilyId = null;
+          ui.lastLookupResult = null;
+          showToast('تمام داده‌ها و پرونده‌های پیش‌فرض پاک شدند.');
+          render();
+        };
+      }
+    }
+
+    // ناوبری بین ۴ تب
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        ui.activeTab = btn.dataset.tab;
+        ui.selectedFamilyId = null;
+        render();
+      };
+    });
+
+    document.getElementById('quick-theme-btn').onclick = () => {
+      EitaaAdapter.toggleLocalTheme();
+      render();
+    };
+
+    // راه‌اندازی اولیه پس از بارگذاری صفحه
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('moein_theme');
+      if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+      EitaaAdapter.init();
+      if (!state.currentUser) {
+        showLoginScreen();
+      } else {
+        render();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1219,6 +1219,104 @@
         };
       }
 
+      const addFamilyBtn = document.getElementById('add-family-btn');
+      if (addFamilyBtn) {
+        addFamilyBtn.onclick = () => {
+          const nextNum = 100 + state.families.length + 1;
+          openModal(`
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">ثبت پرونده خانواده جدید</h3>
+                <button id="close-add-fam-x" type="button" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد یا عنوان پرونده</label>
+                  <input id="new-fam-code" type="text" value="خانواده #${toFaDigits(nextNum)}" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد ملی / شماره سرپرست</label>
+                    <input id="new-fam-key" type="text" placeholder="0012345678" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">تعداد اعضا</label>
+                    <input id="new-fam-members" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">مسیر پیگیری</label>
+                    <select id="new-fam-track" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                      <option value="empowerment">توانمندسازی ۴ مرحله‌ای</option>
+                      <option value="ongoing">حمایت پایدار</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">مرحله اولیه</label>
+                    <select id="new-fam-stage" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                      ${STAGES.map(s => `<option value="${s.id}">${s.title}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نیازهای باز فعلی</label>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${CATEGORIES.map(c => `
+                      <label class="flex items-center gap-1.5 p-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[10px] font-semibold cursor-pointer">
+                        <input type="checkbox" name="new-fam-needs" value="${c.id}" class="accent-brand-700" />
+                        <span>${c.icon} ${c.short}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">یادداشت وضعیت</label>
+                  <textarea id="new-fam-note" rows="2" placeholder="توضیح کوتاه درباره شرایط و نیازهای خانواده..." class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40"></textarea>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="save-new-fam-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">ذخیره پرونده</button>
+                <button id="cancel-add-fam-btn" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold">انصراف</button>
+              </div>
+            </div>
+          `);
+
+          document.getElementById('close-add-fam-x').onclick = closeModal;
+          document.getElementById('cancel-add-fam-btn').onclick = closeModal;
+          document.getElementById('save-new-fam-btn').onclick = async () => {
+            const code = document.getElementById('new-fam-code').value.trim() || `خانواده #${toFaDigits(nextNum)}`;
+            const lookupKey = normalizeDigits(document.getElementById('new-fam-key').value);
+            if (!lookupKey) return showToast('لطفاً کد ملی یا شماره تماس سرپرست را وارد کنید.');
+            const members = Math.max(1, Number(document.getElementById('new-fam-members').value) || 1);
+            const track = document.getElementById('new-fam-track').value;
+            const stage = track === 'ongoing' ? 4 : Number(document.getElementById('new-fam-stage').value) || 1;
+            const openNeeds = Array.from(document.querySelectorAll('input[name="new-fam-needs"]:checked')).map(el => el.value);
+            const note = document.getElementById('new-fam-note').value.trim();
+            const hash = await sha256Hex(lookupKey);
+
+            state.families.unshift({
+              id: 'f' + Date.now(),
+              code,
+              lookupKey,
+              lookupHash: hash,
+              members,
+              track,
+              stage,
+              stageEnteredAt: new Date().toISOString(),
+              lastVisitAt: new Date().toISOString(),
+              openNeeds,
+              note,
+              services: []
+            });
+            saveState();
+            closeModal();
+            showToast(`پرونده «${code}» با موفقیت ثبت شد.`);
+            render();
+          };
+        };
+      }
+
       const lookupBtn = document.getElementById('lookup-submit-btn');
       if (lookupBtn) {
         lookupBtn.onclick = async () => {

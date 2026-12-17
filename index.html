@@ -1228,9 +1228,15 @@
                     <input id="new-fam-members" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                   </div>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نام سرپرست</label>
-                  <input id="new-fam-head" type="text" placeholder="مثلاً: علی محمدی" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نام سرپرست</label>
+                    <input id="new-fam-head" type="text" placeholder="مثلاً: علی محمدی" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">شماره تماس</label>
+                    <input id="new-fam-phone" type="tel" placeholder="09123456789" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">آدرس دقیق</label>
@@ -1295,6 +1301,7 @@
 
             const members = Math.max(1, Number(document.getElementById('new-fam-members').value) || 1);
             const headName = document.getElementById('new-fam-head').value.trim();
+            const phone = normalizeDigits(document.getElementById('new-fam-phone').value);
             const address = document.getElementById('new-fam-address').value.trim();
             const track = document.getElementById('new-fam-track').value;
             const stage = track === 'ongoing' ? 4 : Number(document.getElementById('new-fam-stage').value) || 1;
@@ -1307,6 +1314,7 @@
               lookupKey,
               lookupHash: hash,
               headName,
+              phone,
               address,
               members,
               track,

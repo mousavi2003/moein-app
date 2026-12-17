@@ -505,7 +505,7 @@
       const pendingDeletes = state.families.filter(f => f.pendingDelete);
       const pendingApprovals = [];
       state.families.forEach(f => (f.services || []).forEach(s => { if (s.status === 'pending') pendingApprovals.push({ famId: f.id, famCode: f.code, ...s }); }));
-
+      const forgottenFamilies = state.families.filter(f => daysSince(f.lastVisitAt) > 45);
       return `
         <section class="space-y-4 animate-fade-up">
           <div class="flex items-center justify-between gap-2">
@@ -565,6 +565,17 @@
           </div>
           <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-2.5">
             <h3 class="text-sm font-bold">${isLeader ? 'اقدامات فوری سرگروه' : 'وضعیت پیگیری‌ها'}</h3>
+            ${forgottenFamilies.length > 0 ? `
+              <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-xs space-y-1.5">
+                <div class="font-bold text-sky-800 dark:text-sky-300">نیاز به سرکشی (${toFaDigits(forgottenFamilies.length)} خانواده)</div>
+                <div class="text-[10px] text-[var(--eitaa-hint)]">بیش از ۴۵ روز از آخرین سرکشی این خانواده‌ها گذشته است:</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${forgottenFamilies.map(f => `
+                    <button type="button" data-open-family="${f.id}" class="open-family-btn px-2 py-1 rounded-lg bg-white/80 dark:bg-black/20 border border-sky-200 dark:border-sky-800 text-[10px] font-bold hover:opacity-80">${f.code} (${toFaDigits(daysSince(f.lastVisitAt))} روز)</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
             ${pendingDeletes.length > 0 ? `
               <div class="space-y-1.5">
                 <div class="text-[11px] font-semibold text-rose-700 dark:text-rose-300">${isLeader ? `درخواست‌های حذف پرونده در انتظار تأیید (${toFaDigits(pendingDeletes.length)} مورد)` : `درخواست‌های حذف در انتظار تأیید سرگروه (${toFaDigits(pendingDeletes.length)} مورد)`}</div>
@@ -603,7 +614,7 @@
                 `).join('')}
               </div>
             ` : ''}
-            ${pendingDeletes.length === 0 && (!verificationActive || pendingApprovals.length === 0) ? `<div class="text-xs text-[var(--eitaa-hint)] text-center py-2">همه پرونده‌ها و سرکشی‌ها به‌روز هستند.</div>` : ''}
+            ${forgottenFamilies.length === 0 && pendingDeletes.length === 0 && (!verificationActive || pendingApprovals.length === 0) ? `<div class="text-xs text-[var(--eitaa-hint)] text-center py-2">همه پرونده‌ها و سرکشی‌ها به‌روز هستند.</div>` : ''}
           </div>
           <button id="open-donor-report" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-brand-800 to-teal-600 text-white text-sm font-extrabold shadow-md hover:opacity-95 transition">ساخت کارت گزارش شفاف خیرین (PNG / اکسل)</button>
         </section>`;
@@ -624,6 +635,19 @@
             <button id="add-family-btn" class="px-3 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">+ ثبت خانواده</button>
           </div>
           <input id="case-search-input" type="text" value="${ui.caseSearch}" placeholder="جست‌وجو با کد خانواده یا شماره/کد ملی..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <div class="flex gap-1.5 overflow-x-auto pb-1">
+            ${[
+              { id: 'all', label: 'همه' },
+              ...STAGES.map(s => ({ id: String(s.id), label: s.title.split(' ')[0] })),
+              { id: 'ongoing', label: 'حمایت پایدار' }
+            ].map(f => `
+              <button type="button" data-filter-stage="${f.id}" class="filter-stage-btn shrink-0 px-2.5 py-1 rounded-xl border text-[10px] font-bold transition ${
+                String(ui.caseFilterStage) === String(f.id)
+                  ? 'bg-brand-700 text-white border-transparent'
+                  : 'bg-[var(--eitaa-card)] border-[var(--eitaa-border)] text-[var(--eitaa-hint)] hover:bg-black/5 dark:hover:bg-white/5'
+              }">${f.label}</button>
+            `).join('')}
+          </div>
           <div class="space-y-2.5">
             ${filtered.length === 0 ? `<div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-6 text-center text-xs text-[var(--eitaa-hint)]">هیچ پرونده‌ای ثبت نشده است.</div>` : filtered.map(f => {
               const st = getStage(f.stage);
@@ -854,6 +878,41 @@
                   <input id="custom-need-input" type="text" placeholder="افزودن نیاز جدید (مثلاً: ودیعه مسکن)..." class="flex-1 px-2.5 py-1.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                   <button id="add-custom-need-btn" type="button" class="px-3 py-1.5 rounded-xl bg-brand-700 text-white text-[11px] font-bold shrink-0">+ افزودن</button>
                 </div>
+                ${(fam.openNeeds || []).length > 0 ? `
+                  <div class="space-y-2 pt-2 border-t border-[var(--eitaa-border)]">
+                    <div class="text-[10px] font-bold text-[var(--eitaa-hint)]">برآورد مالی و وضعیت تأمین هر نیاز:</div>
+                    ${(fam.openNeeds || []).map(needId => {
+                      const cat = getCat(needId);
+                      const target = Number((fam.needEstimates && fam.needEstimates[needId]) || 0);
+                      const raised = (fam.services || [])
+                        .filter(s => s.cat === needId && s.status !== 'pending')
+                        .reduce((acc, s) => acc + Number(s.amount || 0), 0);
+                      const pct = target > 0 ? Math.min(100, Math.round((raised / target) * 100)) : 0;
+                      return `
+                        <div class="p-2.5 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] space-y-1.5 text-[11px]">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold truncate">${cat.icon} ${cat.short}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <input type="number" min="0" data-estimate-need="${needId}" value="${target > 0 ? target : ''}" placeholder="برآورد (تومان)" class="need-estimate-input w-28 px-2 py-1 rounded-lg border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-[10px] text-left font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                              <span class="text-[9px] text-[var(--eitaa-hint)]">ت</span>
+                            </div>
+                          </div>
+                          ${target > 0 ? `
+                            <div class="space-y-1">
+                              <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                <div class="h-full ${pct >= 100 ? 'bg-emerald-600' : 'bg-brand-600'} transition-all" style="width:${pct}%"></div>
+                              </div>
+                              <div class="flex items-center justify-between text-[9px] text-[var(--eitaa-hint)]">
+                                <span>جمع‌شده: <b class="text-[var(--eitaa-text)]">${formatMoney(raised)}</b> ت</span>
+                                <span>${toFaDigits(pct)}٪ ${pct >= 100 ? '(تکمیل)' : `• باقی‌مانده: ${formatMoney(Math.max(0, target - raised))} ت`}</span>
+                              </div>
+                            </div>
+                          ` : `<div class="text-[9px] text-[var(--eitaa-hint)]">جمع‌شده تا الان: ${formatMoney(raised)} تومان (برای نمایش نوار پیشرفت، مبلغ برآورد را وارد کنید)</div>`}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
               </div>
               ${fam.track === 'empowerment' ? `
                 <div class="space-y-1.5 pt-2 border-t border-[var(--eitaa-border)]">
@@ -1102,108 +1161,132 @@
       const searchInput = document.getElementById('case-search-input');
       if (searchInput) searchInput.oninput = (e) => { ui.caseSearch = e.target.value; render(); };
 
-      const lookupBtn = document.getElementById('lookup-submit-btn');
-      const lookupInput = document.getElementById('lookup-input');
-      const runLookup = async () => {
-        const raw = normalizeDigits((lookupInput && lookupInput.value) || '');
-        if (!raw) return showToast('لطفاً کد ملی یا شماره تماس سرپرست را وارد کنید.');
-        const hash = await sha256Hex(raw);
-        const foundLocal = state.families.find(f => normalizeDigits(f.lookupKey) === raw || f.lookupHash === hash);
-        if (foundLocal) {
-          ui.lastLookupResult = { found: true, source: 'local', family: foundLocal, hash };
-        } else if (state.settings.mode === 'network' || isGoogleSheetConfigured()) {
-          const netRec = await fetchFromCityNetwork(hash);
-          ui.lastLookupResult = netRec
-            ? { found: true, source: 'network', networkRecord: netRec, hash }
-            : { found: false, hash };
-        } else {
-          ui.lastLookupResult = { found: false, hash };
-        }
-        render();
-      };
-      if (lookupBtn) lookupBtn.onclick = runLookup;
-      if (lookupInput) lookupInput.onkeydown = (e) => { if (e.key === 'Enter') runLookup(); };
-
       const addFamilyBtn = document.getElementById('add-family-btn');
-      if (addFamilyBtn) addFamilyBtn.onclick = () => {
-        const nextNum = 100 + state.families.length + 1;
-        openModal(`
-          <div class="space-y-3">
-            <h3 class="text-sm font-extrabold">ثبت پرونده خانواده جدید</h3>
-            <input id="new-fam-code" type="text" value="خانواده #${toFaDigits(nextNum)}" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="new-fam-key" type="text" placeholder="کد ملی / شماره سرپرست" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs" />
-              <input id="new-fam-members" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs" />
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <select id="new-fam-track" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs">
-                <option value="empowerment">توانمندسازی ۴ مرحله‌ای</option>
-                <option value="ongoing">حمایت پایدار</option>
-              </select>
-              <select id="new-fam-stage" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs">
-                ${STAGES.map(s => `<option value="${s.id}">${s.title}</option>`).join('')}
-              </select>
-            </div>
-            <div>
-              <div class="text-[10px] font-bold text-[var(--eitaa-hint)] mb-1">نیازهای باز فعلی:</div>
-              <div class="grid grid-cols-3 gap-1.5">
-                ${CATEGORIES.map(c => `
-                  <label class="flex items-center gap-1.5 p-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[10px] font-semibold cursor-pointer">
-                    <input type="checkbox" name="new-fam-needs" value="${c.id}" class="accent-brand-700" />
-                    <span>${c.icon} ${c.short}</span>
-                  </label>
-                `).join('')}
+      if (addFamilyBtn) {
+        addFamilyBtn.onclick = () => {
+          const nextNum = 100 + state.families.length + 1;
+          openModal(`
+            <div class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold">ثبت پرونده خانواده جدید</h3>
+                <button id="close-add-fam-x" type="button" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد یا عنوان پرونده</label>
+                  <input id="new-fam-code" type="text" value="خانواده #${toFaDigits(nextNum)}" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد ملی / شماره سرپرست</label>
+                    <input id="new-fam-key" type="text" placeholder="0012345678" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">تعداد اعضا</label>
+                    <input id="new-fam-members" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">مسیر پیگیری</label>
+                    <select id="new-fam-track" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                      <option value="empowerment">توانمندسازی ۴ مرحله‌ای</option>
+                      <option value="ongoing">حمایت پایدار</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">مرحله اولیه</label>
+                    <select id="new-fam-stage" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                      ${STAGES.map(s => `<option value="${s.id}">${s.title}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نیازهای باز فعلی</label>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${CATEGORIES.map(c => `
+                      <label class="flex items-center gap-1.5 p-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[10px] font-semibold cursor-pointer">
+                        <input type="checkbox" name="new-fam-needs" value="${c.id}" class="accent-brand-700" />
+                        <span>${c.icon} ${c.short}</span>
+                      </label>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">یادداشت وضعیت</label>
+                  <textarea id="new-fam-note" rows="2" placeholder="توضیح کوتاه درباره شرایط و نیازهای خانواده..." class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40"></textarea>
+                </div>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="save-new-fam-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">ذخیره پرونده</button>
+                <button id="cancel-add-fam-btn" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold">انصراف</button>
               </div>
             </div>
-            <textarea id="new-fam-note" rows="2" placeholder="یادداشت وضعیت..." class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs"></textarea>
-            <div class="flex gap-2">
-              <button id="save-new-fam-btn" class="flex-1 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold">ذخیره پرونده</button>
-              <button id="cancel-add-fam-btn" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs">انصراف</button>
-            </div>
-          </div>`);
-        document.getElementById('cancel-add-fam-btn').onclick = closeModal;
-        document.getElementById('save-new-fam-btn').onclick = async () => {
-          const code = document.getElementById('new-fam-code').value.trim() || `خانواده #${toFaDigits(nextNum)}`;
-          const lookupKey = normalizeDigits(document.getElementById('new-fam-key').value);
-          if (!lookupKey) return showToast('کد ملی یا شماره تماس سرپرست الزامی است.');
-          const hash = await sha256Hex(lookupKey);
+          `);
 
-          // ۱. بررسی تکراری بودن در پرونده‌های داخلی همین گروه
-          const existingLocal = state.families.find(f => normalizeDigits(f.lookupKey) === lookupKey || f.lookupHash === hash);
-          if (existingLocal) {
-            return showToast(`این کد ملی قبلاً با عنوان «${existingLocal.code}» در گروه شما ثبت شده است.`);
-          }
+          document.getElementById('close-add-fam-x').onclick = closeModal;
+          document.getElementById('cancel-add-fam-btn').onclick = closeModal;
+          document.getElementById('save-new-fam-btn').onclick = async () => {
+            const code = document.getElementById('new-fam-code').value.trim() || `خانواده #${toFaDigits(nextNum)}`;
+            const lookupKey = normalizeDigits(document.getElementById('new-fam-key').value);
+            if (!lookupKey) return showToast('لطفاً کد ملی یا شماره تماس سرپرست را وارد کنید.');
+            const hash = await sha256Hex(lookupKey);
 
-          // ۲. بررسی تکراری بودن هش در سامانه مرکزی (شبکه شهری)
-          if (state.settings.mode === 'network' || isGoogleSheetConfigured()) {
-            const netRec = await fetchFromCityNetwork(hash);
-            if (netRec) {
-              return showToast(`این خانواده قبلاً توسط «${netRec.groupName}» در سامانه مرکزی ثبت شده است.`);
+            // بررسی تکراری بودن در پرونده‌های همین گروه
+            const existsLocal = state.families.find(f => normalizeDigits(f.lookupKey) === lookupKey || f.lookupHash === hash);
+            if (existsLocal) {
+              return showToast(`این کد ملی/شماره قبلاً با عنوان «${existsLocal.code}» در گروه شما ثبت شده است.`);
             }
-          }
 
-          const track = document.getElementById('new-fam-track').value;
-          const stage = track === 'ongoing' ? 4 : (Number(document.getElementById('new-fam-stage').value) || 1);
-          const openNeeds = Array.from(document.querySelectorAll('input[name="new-fam-needs"]:checked')).map(el => el.value);
-          const newFam = { id: 'f' + Date.now(), code, lookupKey, lookupHash: hash, members: Number(document.getElementById('new-fam-members').value) || 3, track, stage, stageEnteredAt: new Date().toISOString(), lastVisitAt: new Date().toISOString(), openNeeds, note: document.getElementById('new-fam-note').value.trim(), services: [] };
-          state.families.unshift(newFam);
-          saveState();
-          syncFamilyToCityNetwork(newFam);
-          closeModal();
-          showToast(`پرونده «${code}» ثبت شد.`);
+            // بررسی تکراری بودن در سامانه مرکزی (در صورت فعال بودن شبکه شهر)
+            if (state.settings.mode === 'network') {
+              const netRec = await fetchFromCityNetwork(hash);
+              if (netRec) {
+                return showToast(`این خانواده قبلاً توسط «${netRec.groupName}» در شبکه شهر ثبت شده است.`);
+              }
+            }
+
+            const members = Math.max(1, Number(document.getElementById('new-fam-members').value) || 1);
+            const track = document.getElementById('new-fam-track').value;
+            const stage = track === 'ongoing' ? 4 : Number(document.getElementById('new-fam-stage').value) || 1;
+            const openNeeds = Array.from(document.querySelectorAll('input[name="new-fam-needs"]:checked')).map(el => el.value);
+            const note = document.getElementById('new-fam-note').value.trim();
+
+            const newFam = {
+              id: 'f' + Date.now(),
+              code,
+              lookupKey,
+              lookupHash: hash,
+              members,
+              track,
+              stage,
+              stageEnteredAt: new Date().toISOString(),
+              lastVisitAt: new Date().toISOString(),
+              openNeeds,
+              needEstimates: {},
+              note,
+              services: []
+            };
+            state.families.unshift(newFam);
+            saveState();
+            syncFamilyToCityNetwork(newFam);
+            closeModal();
+            showToast(`پرونده «${code}» با موفقیت ثبت شد.`);
+            render();
+          };
+        };
+      }
+
+      document.querySelectorAll('.filter-stage-btn').forEach(btn => {
+        btn.onclick = () => {
+          ui.caseFilterStage = btn.dataset.filterStage;
           render();
         };
-      };
+      });
 
       if (ui.selectedFamilyId) {
         const fam = state.families.find(f => f.id === ui.selectedFamilyId);
         if (fam) {
-          document.querySelectorAll('.toggle-need-btn').forEach(btn => btn.onclick = () => {
-            const id = btn.dataset.toggleNeed;
-            fam.openNeeds = fam.openNeeds || [];
-            fam.openNeeds = fam.openNeeds.includes(id) ? fam.openNeeds.filter(x => x !== id) : [...fam.openNeeds, id];
-            saveState(); syncFamilyToCityNetwork(fam); render();
-          });
           const addCustomNeedBtn = document.getElementById('add-custom-need-btn');
           const customNeedInput = document.getElementById('custom-need-input');
           if (addCustomNeedBtn && customNeedInput) {
@@ -1324,12 +1407,19 @@
             };
           }
 
-          document.querySelectorAll('.del-srv-btn').forEach(btn => {
-            btn.onclick = () => {
-              fam.services = (fam.services || []).filter(s => s.id !== btn.dataset.delSrv);
+          document.querySelectorAll('.toggle-need-btn').forEach(btn => btn.onclick = () => {
+            const id = btn.dataset.toggleNeed;
+            fam.openNeeds = fam.openNeeds || [];
+            fam.openNeeds = fam.openNeeds.includes(id) ? fam.openNeeds.filter(x => x !== id) : [...fam.openNeeds, id];
+            saveState(); syncFamilyToCityNetwork(fam); render();
+          });
+          document.querySelectorAll('.need-estimate-input').forEach(inp => {
+            inp.onchange = () => {
+              const needId = inp.dataset.estimateNeed;
+              fam.needEstimates = fam.needEstimates || {};
+              fam.needEstimates[needId] = Math.max(0, Number(inp.value) || 0);
               saveState();
-              syncFamilyToCityNetwork(fam);
-              showToast('خدمت از تاریخچه حذف شد.');
+              showToast('برآورد مالی نیاز ذخیره شد.');
               render();
             };
           });
@@ -1430,12 +1520,19 @@
       if (resetBtn) resetBtn.onclick = async () => {
         await clearAllFromCityNetwork();
         saveState({ currentUser: state.currentUser, settings: state.settings, families: [], discrepancies: [] });
-        ui.selectedFamilyId = null; ui.lastLookupResult = null;
-        showToast('تمام داده‌های این گروه با موفقیت پاک‌سازی شدند.'); render();
+        ui.selectedFamilyId = null;
+        ui.lastLookupResult = null;
+        showToast('تمام داده‌های این گروه با موفقیت پاک‌سازی شدند.');
+        render();
       };
     }
 
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => { ui.activeTab = btn.dataset.tab; ui.selectedFamilyId = null; render(); });
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => {
+      ui.activeTab = btn.dataset.tab;
+      ui.selectedFamilyId = null;
+      if (btn.dataset.tab === 'cases') ui.caseFilterStage = 'all';
+      render();
+    });
     document.getElementById('quick-theme-btn').onclick = () => { EitaaAdapter.toggleLocalTheme(); render(); };
 
     window.addEventListener('DOMContentLoaded', () => {

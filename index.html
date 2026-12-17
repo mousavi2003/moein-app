@@ -634,7 +634,7 @@
             <h2 class="text-sm font-extrabold">پرونده خانواده‌ها (${toFaDigits(filtered.length)})</h2>
             <button id="add-family-btn" class="px-3 py-1.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">+ ثبت خانواده</button>
           </div>
-          <input id="case-search-input" type="text" value="${ui.caseSearch}" placeholder="جست‌وجو با کد خانواده یا شماره/کد ملی..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <input id="case-search-input" type="text" value="${ui.caseSearch}" placeholder="جست‌وجو با کد خانواده یا کد ملی..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-card)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
           <div class="flex gap-1.5 overflow-x-auto pb-1">
             ${[
               { id: 'all', label: 'همه' },
@@ -674,7 +674,7 @@
         <section class="space-y-3 animate-fade-up">
           <div class="rounded-2xl bg-[var(--eitaa-card)] border border-[var(--eitaa-border)] p-4 shadow-sm space-y-3">
             <h2 class="text-sm font-extrabold">استعلام وضعیت خانواده</h2>
-            <p class="text-[11px] text-[var(--eitaa-hint)] leading-relaxed">کد ملی یا شماره تماس سرپرست را وارد کنید تا بدون افشای هویت، سوابق و نیازهای باز خانواده بررسی شود.</p>
+            <p class="text-[11px] text-[var(--eitaa-hint)] leading-relaxed">کد ملی سرپرست را وارد کنید تا بدون افشای هویت، سوابق و نیازهای باز خانواده بررسی شود.</p>
             <div class="flex gap-2">
               <input id="lookup-input" type="text" placeholder="مثلاً: 0012345678" class="flex-1 px-3 py-2.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
               <button id="lookup-submit-btn" class="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-bold hover:bg-brand-800 transition">استعلام</button>
@@ -765,14 +765,12 @@
         submitBtn.textContent = isCreate ? 'تشکیل گروه و ورود (سرگروه)' : 'پیوستن به گروه (جهادگر)';
       };
 
-      // همگام‌سازی اولیه تب‌ها و فیلدها هنگام هر بار باز شدن صفحه ورود
       updateLoginMode('create');
       tabCreate.onclick = () => updateLoginMode('create');
       tabJoin.onclick = () => updateLoginMode('join');
 
       const doLogin = async (defaultName) => {
         const name = document.getElementById('login-name-input').value.trim() || defaultName || 'کاربر';
-        // تشخیص قطعی حالت از روی ظاهر فعال بودن فیلد کد دعوت
         const isJoinMode = loginMode === 'join' || !inviteWrap.classList.contains('hidden');
         if (!isJoinMode) {
           const group = document.getElementById('login-group-input').value.trim();
@@ -854,7 +852,16 @@
               <div class="grid grid-cols-2 gap-2 text-[11px]">
                 <div class="p-2 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)]"><span class="text-[var(--eitaa-hint)] block text-[10px]">تعداد اعضا</span><span class="font-bold">${toFaDigits(fam.members)} نفر</span></div>
                 <div class="p-2 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)]"><span class="text-[var(--eitaa-hint)] block text-[10px]">آخرین سرکشی</span><span class="font-bold">${formatRelativeDate(fam.lastVisitAt)}</span></div>
-                <div class="p-2 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] col-span-2 flex items-center justify-between"><span class="text-[var(--eitaa-hint)] text-[10px]">کد ملی / شماره سرپرست:</span><span class="font-mono font-bold text-[11px]">${fam.lookupKey || 'ثبت‌نشده'}</span></div>
+                <div class="p-2 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] col-span-2 flex items-center justify-between"><span class="text-[var(--eitaa-hint)] text-[10px]">کد ملی:</span><span class="font-mono font-bold text-[11px]">${fam.lookupKey || 'ثبت‌نشده'}</span></div>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t border-[var(--eitaa-border)]">
+                <div class="text-[10px] font-bold text-[var(--eitaa-hint)]">آدرس و اطلاعات تکمیلی خانواده</div>
+                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                  <input id="fam-head-name-input" type="text" value="${fam.headName || ''}" placeholder="نام سرپرست" class="px-2.5 py-1.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                  <input id="fam-phone-input" type="tel" value="${fam.phone || ''}" placeholder="شماره تماس" class="px-2.5 py-1.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                </div>
+                <textarea id="fam-address-input" rows="2" placeholder="آدرس دقیق محل سکونت..." class="w-full px-2.5 py-1.5 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500/40">${fam.address || ''}</textarea>
+                <button id="save-fam-info-btn" type="button" class="w-full py-1.5 rounded-xl border border-[var(--eitaa-border)] text-[11px] font-bold hover:bg-black/5 dark:hover:bg-white/5 transition">ذخیره آدرس و اطلاعات</button>
               </div>
               <div class="space-y-1.5 pt-2 border-t border-[var(--eitaa-border)]">
                 <div class="flex items-center justify-between"><span class="text-[10px] font-bold text-[var(--eitaa-hint)]">نیازهای باز فعلی:</span><span class="text-[10px] font-bold text-brand-700 dark:text-brand-400">${toFaDigits((fam.openNeeds || []).length)} مورد فعال</span></div>
@@ -943,7 +950,7 @@
                 <div class="p-2.5 rounded-xl bg-[var(--eitaa-bg)] border border-[var(--eitaa-border)] text-xs flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="font-bold">${getCat(s.cat).icon} ${getCat(s.cat).short} <span class="text-[9px] px-1.5 py-0.5 rounded-md ${s.status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'}">${s.status === 'pending' ? 'در انتظار تأیید' : 'تأییدشده'}</span></div>
-                    <div class="text-[10px] text-[var(--eitaa-hint)] truncate">${s.desc} • ${formatRelativeDate(s.date)}</div>
+                    <div class="text-[10px] text-[var(--eitaa-hint)] truncate">${s.desc} • ${formatRelativeDate(s.date)}${s.method ? ` • ${s.method}` : ''}</div>
                     <div class="flex gap-2 mt-1">
                       <button type="button" data-edit-srv="${s.id}" class="edit-srv-btn text-[10px] font-bold text-brand-700 dark:text-brand-400">ویرایش</button>
                       <button type="button" data-del-srv="${s.id}" class="del-srv-btn text-[10px] font-bold text-rose-600">حذف</button>
@@ -1085,12 +1092,8 @@
 
           const triggerDownload = (href, revokeAfter) => {
             const a = document.createElement('a');
-            a.href = href;
-            a.download = 'moein-report.png';
-            a.rel = 'noopener';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            a.href = href; a.download = 'moein-report.png'; a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
             if (revokeAfter) setTimeout(() => URL.revokeObjectURL(href), 2500);
           };
 
@@ -1161,6 +1164,45 @@
       const searchInput = document.getElementById('case-search-input');
       if (searchInput) searchInput.oninput = (e) => { ui.caseSearch = e.target.value; render(); };
 
+      // رویداد دکمه استعلام وضعیت خانواده (گروه + شبکه شهری گوگل‌شیت)
+      const lookupBtn = document.getElementById('lookup-submit-btn');
+      const lookupInput = document.getElementById('lookup-input');
+      if (lookupBtn && lookupInput) {
+        const runLookup = async () => {
+          const rawKey = normalizeDigits(lookupInput.value);
+          if (!rawKey) return showToast('لطفاً کد ملی را وارد کنید.');
+
+          lookupBtn.disabled = true;
+          lookupBtn.textContent = '...';
+          try {
+            const hash = await sha256Hex(rawKey);
+            const localMatch = state.families.find(
+              f => normalizeDigits(f.lookupKey) === rawKey || f.lookupHash === hash
+            );
+
+            if (localMatch) {
+              ui.lastLookupResult = { found: true, source: 'local', family: localMatch, hash };
+            } else {
+              const netRec = await fetchFromCityNetwork(hash);
+              if (netRec) {
+                ui.lastLookupResult = { found: true, source: 'network', networkRecord: netRec, hash };
+              } else {
+                ui.lastLookupResult = { found: false, hash };
+              }
+            }
+          } catch (e) {
+            showToast('خطا در انجام استعلام. لطفاً دوباره تلاش کنید.');
+          } finally {
+            lookupBtn.disabled = false;
+            lookupBtn.textContent = 'استعلام';
+            render();
+          }
+        };
+
+        lookupBtn.onclick = runLookup;
+        lookupInput.onkeydown = (e) => { if (e.key === 'Enter') runLookup(); };
+      }
+
       const addFamilyBtn = document.getElementById('add-family-btn');
       if (addFamilyBtn) {
         addFamilyBtn.onclick = () => {
@@ -1178,13 +1220,21 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد ملی / شماره سرپرست</label>
+                    <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">کد ملی</label>
                     <input id="new-fam-key" type="text" placeholder="0012345678" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                   </div>
                   <div>
                     <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">تعداد اعضا</label>
                     <input id="new-fam-members" type="number" min="1" value="3" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                   </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">نام سرپرست</label>
+                  <input id="new-fam-head" type="text" placeholder="مثلاً: علی محمدی" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">آدرس دقیق</label>
+                  <input id="new-fam-address" type="text" placeholder="خیابان، کوچه، پلاک..." class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
@@ -1229,24 +1279,23 @@
           document.getElementById('save-new-fam-btn').onclick = async () => {
             const code = document.getElementById('new-fam-code').value.trim() || `خانواده #${toFaDigits(nextNum)}`;
             const lookupKey = normalizeDigits(document.getElementById('new-fam-key').value);
-            if (!lookupKey) return showToast('لطفاً کد ملی یا شماره تماس سرپرست را وارد کنید.');
+            if (!lookupKey) return showToast('لطفاً کد ملی را وارد کنید.');
             const hash = await sha256Hex(lookupKey);
 
-            // بررسی تکراری بودن در پرونده‌های همین گروه
             const existsLocal = state.families.find(f => normalizeDigits(f.lookupKey) === lookupKey || f.lookupHash === hash);
             if (existsLocal) {
-              return showToast(`این کد ملی/شماره قبلاً با عنوان «${existsLocal.code}» در گروه شما ثبت شده است.`);
+              return showToast(`این کد ملی قبلاً با عنوان «${existsLocal.code}» در گروه شما ثبت شده است.`);
             }
 
-            // بررسی تکراری بودن در سامانه مرکزی (در صورت فعال بودن شبکه شهر)
-            if (state.settings.mode === 'network') {
-              const netRec = await fetchFromCityNetwork(hash);
-              if (netRec) {
-                return showToast(`این خانواده قبلاً توسط «${netRec.groupName}» در شبکه شهر ثبت شده است.`);
-              }
+            // بررسی تکراری بودن هش کد ملی با کل پرونده‌های سیستم (گوگل‌شیت) در هر دو حالت مستقل و شبکه شهر
+            const netRec = await fetchFromCityNetwork(hash);
+            if (netRec) {
+              return showToast(`این خانواده قبلاً توسط «${netRec.groupName}» در سیستم ثبت شده است.`);
             }
 
             const members = Math.max(1, Number(document.getElementById('new-fam-members').value) || 1);
+            const headName = document.getElementById('new-fam-head').value.trim();
+            const address = document.getElementById('new-fam-address').value.trim();
             const track = document.getElementById('new-fam-track').value;
             const stage = track === 'ongoing' ? 4 : Number(document.getElementById('new-fam-stage').value) || 1;
             const openNeeds = Array.from(document.querySelectorAll('input[name="new-fam-needs"]:checked')).map(el => el.value);
@@ -1257,6 +1306,8 @@
               code,
               lookupKey,
               lookupHash: hash,
+              headName,
+              address,
               members,
               track,
               stage,
@@ -1287,6 +1338,17 @@
       if (ui.selectedFamilyId) {
         const fam = state.families.find(f => f.id === ui.selectedFamilyId);
         if (fam) {
+          const saveFamInfoBtn = document.getElementById('save-fam-info-btn');
+          if (saveFamInfoBtn) {
+            saveFamInfoBtn.onclick = () => {
+              fam.headName = document.getElementById('fam-head-name-input').value.trim();
+              fam.phone = normalizeDigits(document.getElementById('fam-phone-input').value);
+              fam.address = document.getElementById('fam-address-input').value.trim();
+              saveState();
+              showToast('آدرس و اطلاعات خانواده ذخیره شد.');
+            };
+          }
+
           const addCustomNeedBtn = document.getElementById('add-custom-need-btn');
           const customNeedInput = document.getElementById('custom-need-input');
           if (addCustomNeedBtn && customNeedInput) {
@@ -1330,78 +1392,90 @@
             };
           }
 
-          const addSrvBtn = document.getElementById('add-service-btn');
-          if (addSrvBtn) {
-            addSrvBtn.onclick = () => {
-              const needOtp = state.settings.deliveryOtp;
-              const generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+          const addServiceBtn = document.getElementById('add-service-btn');
+          if (addServiceBtn) {
+            addServiceBtn.onclick = () => {
+              const customNeeds = (fam.openNeeds || []).filter(id => !CATEGORIES.some(c => c.id === id));
+              const otpCode = state.settings.deliveryOtp ? String(Math.floor(1000 + Math.random() * 9000)) : '';
               openModal(`
-                <div class="space-y-3">
+                <div class="space-y-3.5">
                   <div class="flex items-center justify-between">
-                    <h3 class="text-sm font-extrabold">ثبت خدمت جدید — ${fam.code}</h3>
-                    <button id="close-srv-x" type="button" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
+                    <h3 class="text-sm font-extrabold">ثبت خدمت جدید برای ${fam.code}</h3>
+                    <button id="close-add-srv-x" type="button" class="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-sm">✕</button>
                   </div>
-                  <div class="space-y-2 text-xs">
+                  <div class="space-y-2.5 text-xs">
                     <div>
                       <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">قالب خدمت</label>
-                      <select id="srv-cat" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                      <select id="new-srv-cat" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
                         ${CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('')}
-                        ${(() => {
-                          const customNeeds = (fam.openNeeds || []).filter(id => !CATEGORIES.some(c => c.id === id));
-                          return customNeeds.length
-                            ? `<optgroup label="نیازهای باز اختصاصی این پرونده">${customNeeds.map(n => `<option value="${n}">📌 ${n}</option>`).join('')}</optgroup>`
-                            : '';
-                        })()}
+                        ${customNeeds.length ? `<optgroup label="نیازهای باز اختصاصی">${customNeeds.map(n => `<option value="${n}">📌 ${n}</option>`).join('')}</optgroup>` : ''}
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">ارزش مالی (تومان)</label>
-                      <input id="srv-amount" type="number" placeholder="مثلاً: 1500000" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]" />
+                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">ارزش مالی خدمت (تومان)</label>
+                      <input id="new-srv-amount" type="number" min="0" placeholder="مثلاً: 1500000" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                     </div>
                     <div>
                       <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">توضیح خدمت</label>
-                      <input id="srv-desc" type="text" placeholder="مثلاً: بسته معیشتی آذرماه" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]" />
+                      <input id="new-srv-desc" type="text" placeholder="مثلاً: بسته معیشتی ماهانه" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)] focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
                     </div>
-                    ${needOtp ? `
-                      <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                        <div class="text-[10px] text-amber-800 dark:text-amber-300 font-bold">کد تحویل ۴ رقمی (نمایش تستی — در نسخه واقعی به ایتا/پیامک خانواده ارسال می‌شود): <span class="font-mono">${generatedOtp}</span></div>
-                        <input id="srv-otp-input" type="text" placeholder="کد ۴ رقمی را وارد کنید" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 bg-white dark:bg-black/20 text-xs" />
+                    <div>
+                      <label class="block text-[11px] font-semibold mb-1 text-[var(--eitaa-hint)]">روش تحویل</label>
+                      <select id="new-srv-method" class="w-full px-3 py-2 rounded-xl border border-[var(--eitaa-border)] bg-[var(--eitaa-bg)]">
+                        <option value="تحویل حضوری">تحویل حضوری</option>
+                        <option value="واریز بانکی">واریز بانکی</option>
+                        <option value="ارسال با پیک">ارسال با پیک</option>
+                        <option value="حواله فروشگاه">حواله فروشگاه</option>
+                      </select>
+                    </div>
+                    ${state.settings.deliveryOtp ? `
+                      <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="font-bold text-amber-800 dark:text-amber-300">کد تحویل لحظه‌ای ۴ رقمی (دمو):</span>
+                          <span class="font-mono font-extrabold tracking-widest text-sm">${otpCode}</span>
+                        </div>
+                        <input id="new-srv-otp" type="text" inputmode="numeric" maxlength="4" placeholder="کد ۴ رقمی را وارد کنید" class="w-full px-3 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-black/20 text-center font-bold tracking-widest" />
                       </div>
                     ` : ''}
                   </div>
                   <div class="flex gap-2 pt-1">
-                    <button id="save-srv-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">ثبت خدمت</button>
-                    <button id="cancel-srv-btn" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold">انصراف</button>
+                    <button id="save-new-srv-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold transition">ثبت خدمت</button>
+                    <button id="cancel-add-srv-btn" type="button" class="px-4 py-2.5 rounded-xl border border-[var(--eitaa-border)] text-xs font-semibold">انصراف</button>
                   </div>
                 </div>
               `);
-              document.getElementById('close-srv-x').onclick = closeModal;
-              document.getElementById('cancel-srv-btn').onclick = closeModal;
-              document.getElementById('save-srv-btn').onclick = () => {
-                if (needOtp) {
-                  const entered = normalizeDigits(document.getElementById('srv-otp-input').value);
-                  if (entered !== generatedOtp) return showToast('کد تحویل ۴ رقمی اشتباه است.');
+              document.getElementById('close-add-srv-x').onclick = closeModal;
+              document.getElementById('cancel-add-srv-btn').onclick = closeModal;
+              document.getElementById('save-new-srv-btn').onclick = () => {
+                if (state.settings.deliveryOtp) {
+                  const enteredOtp = normalizeDigits(document.getElementById('new-srv-otp').value);
+                  if (enteredOtp !== otpCode) {
+                    return showToast('کد تحویل ۴ رقمی واردشده صحیح نیست.');
+                  }
                 }
-                const cat = document.getElementById('srv-cat').value;
-                const amount = Number(document.getElementById('srv-amount').value) || 0;
-                const desc = document.getElementById('srv-desc').value.trim() || getCat(cat).label;
+                const cat = document.getElementById('new-srv-cat').value;
+                const amount = Math.max(0, Number(document.getElementById('new-srv-amount').value) || 0);
+                const desc = document.getElementById('new-srv-desc').value.trim() || getCat(cat).label;
+                const method = document.getElementById('new-srv-method').value;
                 const isLeader = !state.currentUser || state.currentUser.role === 'سرگروه';
-                const status = (state.settings.dualApproval && !isLeader) ? 'pending' : 'verified';
+                const status = (!isLeader && state.settings.dualApproval) ? 'pending' : 'verified';
+
                 fam.services = fam.services || [];
                 fam.services.unshift({
                   id: 's' + Date.now(),
                   cat,
                   amount,
                   desc,
+                  method,
                   date: new Date().toISOString(),
                   status,
-                  method: needOtp ? 'کد تحویل ۴ رقمی' : (status === 'pending' ? 'در انتظار تأیید' : 'ثبت داخلی')
+                  by: (state.currentUser && state.currentUser.name) || 'کاربر'
                 });
                 fam.lastVisitAt = new Date().toISOString();
                 saveState();
                 syncFamilyToCityNetwork(fam);
                 closeModal();
-                showToast(status === 'pending' ? 'خدمت ثبت شد (در انتظار تأیید سرگروه).' : 'خدمت با موفقیت ثبت شد.');
+                showToast(status === 'pending' ? 'خدمت ثبت و برای تأیید سرگروه ارسال شد.' : 'خدمت جدید با موفقیت ثبت شد.');
                 render();
               };
             };
@@ -1413,6 +1487,7 @@
             fam.openNeeds = fam.openNeeds.includes(id) ? fam.openNeeds.filter(x => x !== id) : [...fam.openNeeds, id];
             saveState(); syncFamilyToCityNetwork(fam); render();
           });
+
           document.querySelectorAll('.need-estimate-input').forEach(inp => {
             inp.onchange = () => {
               const needId = inp.dataset.estimateNeed;
@@ -1420,6 +1495,16 @@
               fam.needEstimates[needId] = Math.max(0, Number(inp.value) || 0);
               saveState();
               showToast('برآورد مالی نیاز ذخیره شد.');
+              render();
+            };
+          });
+
+          document.querySelectorAll('.del-srv-btn').forEach(btn => {
+            btn.onclick = () => {
+              fam.services = (fam.services || []).filter(s => s.id !== btn.dataset.delSrv);
+              saveState();
+              syncFamilyToCityNetwork(fam);
+              showToast('خدمت از تاریخچه حذف شد.');
               render();
             };
           });
@@ -1494,6 +1579,7 @@
           }
         }
       }
+
       const isLeaderForSettings = !state.currentUser || state.currentUser.role === 'سرگروه';
       const netToggle = document.getElementById('toggle-network-mode');
       if (netToggle) netToggle.onchange = (e) => {
